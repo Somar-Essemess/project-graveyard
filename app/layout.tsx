@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'),
+  metadataBase: new URL('https://project-graveyard.somar-82.chatgpt.site'),
   title: 'Project Graveyard — Rest in Code',
   description: 'A public cemetery for abandoned GitHub side projects.',
   openGraph: {
