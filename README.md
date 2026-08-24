@@ -1,6 +1,6 @@
 # Project Graveyard
 
-A playful public cemetery for abandoned GitHub side projects, built with React, TypeScript, Vite/Vinext, and Supabase.
+A playful public cemetery for abandoned GitHub side projects, built with React, TypeScript, Next.js, and Supabase.
 
 ## Supabase setup
 
@@ -29,3 +29,14 @@ npm run build
 ```
 
 Graves are shared through Supabase. `plot_id` is unique, so if two visitors choose the same plot, only the first insert succeeds and the second visitor is asked to choose another plot.
+
+## Vercel deployment
+
+Import the GitHub repository into Vercel with these settings:
+
+- Framework preset: **Next.js**
+- Build command: `npm run build`
+- Output directory: leave blank (Vercel uses `.next` automatically)
+- Root directory: repository root (`.`)
+
+Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the Vercel project's environment variables before deploying.

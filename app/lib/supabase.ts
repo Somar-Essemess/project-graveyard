@@ -11,8 +11,8 @@ export class SupabaseConfigurationError extends Error {
 export function getSupabaseClient(): SupabaseClient {
   if (client) return client;
 
-  const url = import.meta.env.VITE_SUPABASE_URL?.trim();
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim();
+  const url = process.env.VITE_SUPABASE_URL?.trim();
+  const anonKey = process.env.VITE_SUPABASE_ANON_KEY?.trim();
 
   if (!url || !anonKey) {
     client = null;
