@@ -21,6 +21,7 @@ export interface Grave {
   born: string;
   story: string;
   cause: string;
+  customCause?: string | null;
   burialDate: string;
   design: GraveDesign;
   epitaph?: string;

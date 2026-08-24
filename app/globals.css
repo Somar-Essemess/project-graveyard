@@ -72,6 +72,10 @@ button { color: inherit; }
 .path { background: linear-gradient(90deg, #5a5847, #8c8569 50%, #5a5847); clip-path: polygon(44% 0, 56% 0, 81% 100%, 20% 100%); inset: 0; opacity: .5; position: absolute; }
 .grounds-instruction { color: #d7d6b5; font: 11px var(--font-geist-mono), monospace; letter-spacing: .05em; margin: 0; padding: 38px 20px 0; position: relative; text-align: center; text-transform: uppercase; z-index: 2; }
 .grounds-instruction span { color: var(--gold); margin-right: 7px; }
+.cemetery-status { align-items: center; background: #192118d9; border: 1px solid #657258; color: #d7d6b5; display: flex; font: 11px var(--font-geist-mono), monospace; gap: 10px; justify-content: center; margin: 22px auto -36px; max-width: min(420px, calc(100% - 36px)); padding: 11px 15px; position: relative; text-align: center; text-transform: uppercase; z-index: 3; }
+.status-spinner { animation: status-spin 1s linear infinite; border: 2px solid #8b947b55; border-radius: 50%; border-top-color: var(--gold); height: 15px; width: 15px; }
+.cemetery-error { border-color: #a77964; color: #ead5c2; flex-wrap: wrap; }
+.cemetery-error button { background: transparent; border: 0; color: var(--gold); cursor: pointer; padding: 2px 4px; text-decoration: underline; text-underline-offset: 3px; text-transform: uppercase; }
 
 .plot-grid { display: grid; gap: 55px clamp(30px, 8vw, 130px); grid-template-columns: repeat(3, minmax(170px, 230px)); justify-content: center; padding: 75px clamp(18px, 6vw, 90px) 100px; position: relative; z-index: 1; }
 .plot { align-items: center; display: flex; height: 205px; justify-content: center; position: relative; }
@@ -92,6 +96,8 @@ button { color: inherit; }
 .empty-marker { align-items: center; background: #26322288; border: 1px dashed #8ca07b; border-radius: 20px; color: #c5c9ad; cursor: pointer; display: flex; flex-direction: column; font: 11px var(--font-geist-mono), monospace; gap: 9px; height: 145px; justify-content: center; text-transform: uppercase; transition: .2s; width: 175px; z-index: 2; }
 .empty-marker span { border: 1px solid #8ca07b; border-radius: 50%; display: grid; font-size: 22px; height: 36px; place-items: center; width: 36px; }
 .empty-marker:hover { background: #374630; transform: translateY(-4px); }
+.empty-marker:disabled { cursor: not-allowed; filter: saturate(.5); opacity: .48; }
+.empty-marker:disabled:hover { background: #26322288; transform: none; }
 .plot-grass { bottom: 20px; color: #72885b; font-size: 34px; line-height: 1; position: absolute; text-shadow: 4px -2px #33472a; z-index: 3; }
 .plot-grass-left { left: 12px; transform: rotate(-15deg); }.plot-grass-right { right: 13px; transform: rotate(18deg); }
 
@@ -139,6 +145,7 @@ button { color: inherit; }
 .burial-panel input, .burial-panel textarea, .burial-panel select { background: #0f1410; border: 1px solid #4a5546; border-radius: 3px; color: #e8e2cc; font: 14px var(--font-geist-sans), sans-serif; outline: none; padding: 13px 14px; transition: border .2s, box-shadow .2s; width: 100%; }
 .burial-panel textarea { line-height: 1.55; resize: vertical; }
 .burial-panel input:focus, .burial-panel textarea:focus, .burial-panel select:focus { border-color: #b8a36c; box-shadow: 0 0 0 3px #b8a36c1c; }
+.burial-panel input:disabled, .burial-panel textarea:disabled, .burial-panel select:disabled { cursor: wait; opacity: .65; }
 .burial-panel input::placeholder, .burial-panel textarea::placeholder { color: #697066; }
 .character-count { bottom: 9px; color: #676f64; font: 9px var(--font-geist-mono), monospace; position: absolute; right: 10px; }
 .burial-panel textarea + .character-count { background: #0f1410; bottom: 8px; padding: 2px; }
@@ -148,6 +155,7 @@ button { color: inherit; }
 .design-options > button { align-items: center; background: #111612; border: 1px solid #465044; border-radius: 4px; cursor: pointer; display: flex; flex-direction: column; gap: 8px; height: 128px; justify-content: flex-end; padding: 9px 5px; transition: .2s; }
 .design-options > button:hover { border-color: #89937e; transform: translateY(-2px); }
 .design-options > button.selected { background: #252f25; border-color: #d6ad67; box-shadow: inset 0 0 0 1px #d6ad67; }
+.design-options > button:disabled { cursor: wait; opacity: .65; transform: none; }
 .design-options > button > span:last-child { color: #afb19c; font: 9px var(--font-geist-mono), monospace; text-transform: uppercase; }
 .headstone.design-preview { box-shadow: inset -4px 0 #59615855; cursor: default; height: 76px; min-height: 76px; padding: 0; pointer-events: none; width: 58px; }
 .headstone.design-preview:hover { filter: none; transform: none; }
@@ -160,10 +168,13 @@ button { color: inherit; }
 .secondary-button:hover { color: var(--ink); }
 .bury-button { background: var(--ink); border: 1px solid var(--ink); color: #182018; font-weight: 700; }
 .bury-button:hover { background: var(--gold); border-color: var(--gold); transform: translateY(-2px); }
+.bury-button:disabled, .secondary-button:disabled { cursor: wait; opacity: .6; transform: none; }
+.form-error { background: #3d211c; border: 1px solid #9a6555; color: #f0d3c6; font-size: 13px; line-height: 1.5; margin: 0; padding: 11px 13px; }
 
 @keyframes slide-in { from { opacity: 0; transform: translateX(45px); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(20px); } }
 @keyframes drift { 50% { transform: translateX(90px); } }
+@keyframes status-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 760px) {
   .visitor-note { display: none; }

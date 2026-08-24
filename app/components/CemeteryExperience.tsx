@@ -1,55 +1,56 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { PLOTS, SEED_GRAVES, STORAGE_KEY } from '../data';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { PLOTS } from '../data';
+import { fetchGraves, insertGrave, PlotAlreadyTakenError } from '../lib/graves';
 import type { BurialFormData, Grave } from '../types';
 import { BurialDialog } from './BurialDialog';
 import { GraveDetails } from './GraveDetails';
 import { Gravestone } from './Gravestone';
 
-function loadSavedGraves(): Grave[] {
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (!saved) return [];
-    const parsed = JSON.parse(saved) as Grave[];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
 export function CemeteryExperience() {
-  const [customGraves, setCustomGraves] = useState<Grave[]>([]);
+  const [graves, setGraves] = useState<Grave[]>([]);
   const [selectedGrave, setSelectedGrave] = useState<Grave | null>(null);
   const [selectedPlot, setSelectedPlot] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
-  useEffect(() => setCustomGraves(loadSavedGraves()), []);
+  const loadSharedGraves = useCallback(async () => {
+    setIsLoading(true);
+    setLoadError(null);
+    try {
+      setGraves(await fetchGraves());
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'The graves could not be loaded. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
-  const graves = useMemo(() => [...SEED_GRAVES, ...customGraves], [customGraves]);
+  useEffect(() => {
+    void loadSharedGraves();
+  }, [loadSharedGraves]);
+
   const graveByPlot = useMemo(() => new Map(graves.map((grave) => [grave.plotId, grave])), [graves]);
+  const cemeteryReady = !isLoading && !loadError;
 
-  const handleBury = (form: BurialFormData) => {
-    if (!selectedPlot || graveByPlot.has(selectedPlot)) return;
+  const handleBury = async (form: BurialFormData) => {
+    if (!selectedPlot) throw new Error('Choose an empty burial plot.');
+    if (graveByPlot.has(selectedPlot)) throw new PlotAlreadyTakenError();
 
-    const grave: Grave = {
-      id: globalThis.crypto?.randomUUID?.() ?? `grave-${Date.now()}`,
-      plotId: selectedPlot,
-      projectName: form.projectName.trim(),
-      repoUrl: form.repoUrl.trim(),
-      born: form.born.trim(),
-      story: form.story.trim(),
-      cause: form.cause === 'Other' ? form.customCause.trim() : form.cause,
-      burialDate: new Date().toISOString(),
-      design: form.design,
-    };
-
-    const nextGraves = [...customGraves, grave];
-    setCustomGraves(nextGraves);
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextGraves));
-    setSelectedPlot(null);
-    setAnnouncement(`${grave.projectName} has been laid to rest.`);
-    window.setTimeout(() => setSelectedGrave(grave), 350);
+    try {
+      const grave = await insertGrave(selectedPlot, form);
+      setGraves((current) => [...current.filter((item) => item.plotId !== grave.plotId), grave]);
+      setSelectedPlot(null);
+      setAnnouncement(`${grave.projectName} has been laid to rest.`);
+      window.setTimeout(() => setSelectedGrave(grave), 350);
+    } catch (error) {
+      if (error instanceof PlotAlreadyTakenError) {
+        await loadSharedGraves();
+      }
+      throw error;
+    }
   };
 
   return (
@@ -59,7 +60,9 @@ export function CemeteryExperience() {
           <span className="brand-mark">PG</span>
           <span>Project Graveyard</span>
         </a>
-        <p className="visitor-note">{graves.length} projects resting · Open eternally</p>
+        <p className="visitor-note">
+          {isLoading ? 'Opening the gates…' : loadError ? 'Cemetery unavailable' : `${graves.length} projects resting · Open eternally`}
+        </p>
       </header>
 
       <section className="hero" id="top" aria-labelledby="page-title">
@@ -89,6 +92,18 @@ export function CemeteryExperience() {
         <div className="grounds">
           <div className="path" aria-hidden="true" />
           <p className="grounds-instruction"><span aria-hidden="true">✦</span> Select a grave to remember it. Select an empty plot to bury a project.</p>
+          {isLoading && (
+            <div className="cemetery-status" role="status">
+              <span className="status-spinner" aria-hidden="true" />
+              Reading the headstones…
+            </div>
+          )}
+          {loadError && (
+            <div className="cemetery-status cemetery-error" role="alert">
+              <span>{loadError}</span>
+              <button type="button" onClick={() => void loadSharedGraves()}>Try again</button>
+            </div>
+          )}
           <div className="plot-grid">
             {PLOTS.map((plot) => {
               const grave = graveByPlot.get(plot.id);
@@ -103,9 +118,9 @@ export function CemeteryExperience() {
                   {grave ? (
                     <Gravestone grave={grave} design={grave.design} onClick={() => setSelectedGrave(grave)} />
                   ) : (
-                    <button className="empty-marker" type="button" onClick={() => setSelectedPlot(plot.id)} aria-label={`Choose empty burial plot ${plot.id}`}>
+                    <button className="empty-marker" disabled={!cemeteryReady} type="button" onClick={() => setSelectedPlot(plot.id)} aria-label={`Choose empty burial plot ${plot.id}`}>
                       <span>+</span>
-                      Empty plot
+                      {cemeteryReady ? 'Empty plot' : 'Unavailable'}
                     </button>
                   )}
                   <span className="plot-dirt" aria-hidden="true" />
@@ -116,7 +131,7 @@ export function CemeteryExperience() {
             })}
           </div>
           <footer className="cemetery-footer">
-            <p>All projects remembered locally on this device.</p>
+            <p>A shared resting place for abandoned projects.</p>
             <a href="#top">Back to the living ↑</a>
           </footer>
         </div>
