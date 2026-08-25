@@ -87,10 +87,42 @@ export function CemeteryExperience() {
           <div className="gate-post gate-post-left" />
           <div className="gate-post gate-post-right" />
           <div className="gate-bars" aria-hidden="true" />
+          <div className="crow" aria-hidden="true">
+            <span className="crow-body" />
+            <span className="crow-head" />
+            <span className="crow-tail" />
+            <span className="crow-feet" />
+          </div>
+          <div className="cemetery-lantern" aria-hidden="true"><span /></div>
         </div>
 
         <div className="grounds">
+          <div className="cemetery-background" aria-hidden="true">
+            <span className="iron-fence fence-left" />
+            <span className="iron-fence fence-right" />
+            <span className="distant-stone distant-stone-one" />
+            <span className="distant-stone distant-stone-two" />
+            <span className="distant-stone distant-stone-three" />
+            <span className="distant-stone distant-stone-four" />
+            <span className="edge-shrub edge-shrub-left" />
+            <span className="edge-shrub edge-shrub-right" />
+          </div>
           <div className="path" aria-hidden="true" />
+          <div className="ground-details" aria-hidden="true">
+            <span className="ground-patch patch-one" />
+            <span className="ground-patch patch-two" />
+            <span className="ground-patch patch-three" />
+            <span className="weed weed-one" />
+            <span className="weed weed-two" />
+            <span className="weed weed-three" />
+            <span className="weed weed-four" />
+            <span className="fallen-leaf leaf-one" />
+            <span className="fallen-leaf leaf-two" />
+            <span className="fallen-leaf leaf-three" />
+            <span className="fallen-leaf leaf-four" />
+          </div>
+          <div className="ground-fog fog-one" aria-hidden="true" />
+          <div className="ground-fog fog-two" aria-hidden="true" />
           <p className="grounds-instruction"><span aria-hidden="true">✦</span> Select a grave to remember it. Select an empty plot to bury a project.</p>
           {isLoading && (
             <div className="cemetery-status" role="status">
