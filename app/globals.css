@@ -162,6 +162,147 @@ button { color: inherit; }
 .cemetery-footer { align-items: center; border-top: 1px solid #6d7b593d; color: #9ca487; display: flex; font: 11px var(--font-geist-mono), monospace; justify-content: space-between; margin: 0 clamp(20px, 7vw, 100px); padding: 28px 0 45px; position: relative; text-transform: uppercase; z-index: 3; }
 .cemetery-footer p { margin: 0; }.cemetery-footer a { color: #ced1b5; text-decoration: none; }
 
+/* Layered cemetery environment */
+.cemetery { background: radial-gradient(ellipse at 54% 18%, #3b473d4a 0, transparent 42%), linear-gradient(#0d1411 0, #172019 27%, #20291f 44%, #171f18 100%); isolation: isolate; min-height: 1680px; padding-top: 155px; }
+.cemetery::before { background: linear-gradient(90deg, #050a0875, transparent 22%, transparent 78%, #050a0875), radial-gradient(ellipse at 48% 37%, transparent 0 28%, #09100c4d 72%); height: 470px; }
+.moon { border-radius: 48% 52% 45% 55% / 53% 45% 55% 47%; box-shadow: 0 0 35px #d8d2b51f, 0 0 95px #aeb69c18; height: 92px; left: 14%; opacity: .64; top: 66px; transform: rotate(-7deg); width: 96px; }
+.moon::before { background: #73766832; border-radius: 50%; box-shadow: 31px 21px 0 4px #77796a20, -17px 35px 0 -3px #77796a2b; content: ''; height: 13px; left: 22px; position: absolute; top: 19px; width: 18px; }
+.moon::after { background: linear-gradient(90deg, transparent, #1c271fc9 21%, #222e26e8 72%, transparent); height: 28px; left: -30px; opacity: .86; top: 44px; transform: rotate(-4deg); width: 158px; }
+.cloud { opacity: .72; z-index: 1; }
+.cloud-one { top: 97px; }.cloud-two { top: 45px; }
+
+.far-cemetery { height: 105px; inset: 255px 0 auto; opacity: .56; pointer-events: none; position: absolute; z-index: 1; }
+.far-cemetery::before { background: linear-gradient(90deg, #0e1611, #182119 48%, #0e1611); bottom: 0; clip-path: polygon(0 74%, 8% 62%, 18% 68%, 26% 51%, 34% 68%, 43% 57%, 53% 70%, 62% 49%, 73% 65%, 84% 53%, 92% 69%, 100% 59%, 100% 100%, 0 100%); content: ''; height: 55px; position: absolute; width: 100%; }
+.far-cemetery span { background: #121a14; bottom: 21px; height: 44px; position: absolute; width: 24px; }
+.far-cemetery span::after { background: #0d140f; border-radius: 50%; bottom: -5px; content: ''; height: 8px; left: -8px; position: absolute; width: 40px; }
+.far-cemetery span:nth-child(1) { border-radius: 13px 13px 2px 2px; left: 6%; transform: rotate(-5deg); }
+.far-cemetery span:nth-child(2) { clip-path: polygon(50% 0, 100% 28%, 100% 100%, 0 100%, 0 28%); height: 37px; left: 19%; }
+.far-cemetery span:nth-child(3) { border-radius: 2px; height: 58px; left: 31%; transform: rotate(4deg); width: 17px; }
+.far-cemetery span:nth-child(4) { border-radius: 12px 12px 2px 2px; left: 43%; transform: rotate(-3deg); }
+.far-cemetery span:nth-child(5) { clip-path: polygon(50% 0, 78% 20%, 88% 100%, 12% 100%, 22% 20%); height: 65px; right: 37%; width: 30px; }
+.far-cemetery span:nth-child(6) { border-radius: 15px 15px 2px 2px; right: 20%; transform: rotate(6deg); }
+.far-cemetery span:nth-child(7) { clip-path: polygon(0 14%, 34% 14%, 43% 0, 58% 0, 66% 14%, 100% 14%, 100% 32%, 63% 32%, 63% 100%, 37% 100%, 37% 32%, 0 32%); height: 60px; right: 7%; width: 42px; }
+
+.tree { height: 500px; top: 25px; width: 390px; z-index: 3; }
+.tree-left { left: -132px; }.tree-right { right: -128px; }
+.tree::before, .tree::after { background: #0d130f; border-radius: 999px; content: ''; height: 18px; position: absolute; transform-origin: left center; width: 285px; }
+.tree::before { left: 122px; top: 78px; transform: rotate(12deg); }
+.tree::after { left: 139px; top: 135px; transform: rotate(-9deg); width: 240px; }
+.tree b { height: 390px; left: 128px; width: 82px; }
+.tree b::before { height: 29px; left: -143px; top: 82px; width: 210px; }
+.tree b::after { height: 27px; right: -165px; top: 126px; width: 205px; }
+.tree i:nth-child(1) { left: 26px; top: 83px; width: 205px; }
+.tree i:nth-child(2) { left: 152px; top: 51px; width: 220px; }
+.tree i:nth-child(3) { left: 159px; top: 166px; width: 190px; }
+
+.gate { height: 225px; max-width: 620px; width: min(78%, 620px); z-index: 5; }
+.gate::before, .gate::after { background: #263028; border: 1px solid #4e584c; bottom: -3px; content: ''; height: 49px; position: absolute; width: 65px; z-index: 3; }
+.gate::before { left: -12px; }.gate::after { right: -12px; }
+.gate-sign { background: linear-gradient(#171b17, #101411); border-color: #6f786b; box-shadow: inset 0 0 0 4px #151916, inset 0 0 0 5px #454d43, 0 8px 18px #0509056b; top: -24px; }
+.gate-post { background: repeating-linear-gradient(90deg, #343d35 0 9px, #19201b 9px 14px); height: 225px; width: 48px; }
+.gate-bars { border-color: #465148; height: 185px; left: 43px; right: 43px; }
+.gate-bars::after { background: repeating-linear-gradient(90deg, transparent 0 30px, #465148 30px 34px); }
+.crow { right: 86px; top: 39px; transform: scale(1.08); }
+.cemetery-lantern { left: -47px; top: 102px; }
+
+.grounds { background: radial-gradient(ellipse at 7% 15%, #4d5a3740 0 9%, transparent 10%), radial-gradient(ellipse at 84% 18%, #17251873 0 15%, transparent 16%), radial-gradient(ellipse at 19% 48%, #1b2a1b70 0 13%, transparent 14%), radial-gradient(ellipse at 74% 63%, #4e56383d 0 15%, transparent 16%), radial-gradient(ellipse at 39% 87%, #1422167d 0 16%, transparent 17%), linear-gradient(#2b3926 0, #23321f 34%, #1c2b1a 68%, #172318 100%); border-top: 5px solid #283629; isolation: isolate; min-height: 1370px; overflow: hidden; }
+.grounds::before { background: repeating-linear-gradient(102deg, transparent 0 83px, #a0a6780c 84px 86px), linear-gradient(92deg, transparent 0 7%, #0f1c1161 7.5%, transparent 14%, transparent 39%, #61704a18 45%, transparent 52%, transparent 81%, #0e1a1057 90%); opacity: .9; }
+.terrain-ridges { inset: 0; overflow: hidden; position: absolute; z-index: 0; }
+.terrain-ridge { background: #36452d; border-top: 1px solid #61704b26; border-radius: 50% 50% 0 0; height: 210px; position: absolute; width: 72%; }
+.terrain-ridge-one { left: -17%; top: 130px; transform: rotate(3deg); }
+.terrain-ridge-two { background: #263620; right: -19%; top: 430px; transform: rotate(-5deg); width: 79%; }
+.terrain-ridge-three { background: #1b2b1a; bottom: 90px; left: -12%; transform: rotate(2deg); width: 92%; }
+.path { background: radial-gradient(ellipse at 63% 12%, #b5aa8340 0 3%, transparent 4%), radial-gradient(ellipse at 34% 49%, #282b243f 0 5%, transparent 6%), radial-gradient(ellipse at 68% 78%, #a69b7130 0 4%, transparent 5%), linear-gradient(90deg, #46483a, #706b54 49%, #48493b); clip-path: polygon(42% 0, 56% 0, 60% 8%, 58% 17%, 64% 27%, 62% 38%, 68% 50%, 64% 61%, 73% 73%, 79% 86%, 86% 100%, 18% 100%, 25% 87%, 34% 73%, 31% 61%, 38% 50%, 35% 38%, 42% 27%, 39% 17%, 44% 8%); filter: saturate(.68); opacity: .46; z-index: 1; }
+
+.iron-fence { border-top-color: #182119; height: 112px; top: -82px; width: 39%; }
+.iron-fence::before, .iron-fence::after { opacity: .9; }
+.distant-stone { opacity: .86; top: -55px; }
+.distant-stone-one { left: 5%; }.distant-stone-two { left: 24%; }.distant-stone-three { right: 24%; }.distant-stone-four { right: 5%; }
+.edge-shrub { background: #142116; height: 64px; top: -51px; width: 132px; }
+
+.background-graves { inset: 0; pointer-events: none; position: absolute; z-index: 2; }
+.background-grave { --grave-lean: 0deg; background: linear-gradient(105deg, #536054, #354139); border: 1px solid #6570632e; border-radius: 24px 24px 3px 3px; box-shadow: inset -6px 0 #1722194d, 5px 8px 8px #09110842; height: 72px; opacity: .43; position: absolute; transform: rotate(var(--grave-lean)); width: 49px; }
+.background-grave::after { background: #172318; border-radius: 50%; bottom: -8px; box-shadow: 0 4px #4b56383b; content: ''; height: 14px; left: -12px; position: absolute; width: calc(100% + 24px); }
+.background-grave:nth-child(4n + 2) { border-radius: 2px; clip-path: polygon(50% 0, 100% 24%, 100% 100%, 0 100%, 0 24%); }
+.background-grave:nth-child(4n + 3) { border-radius: 2px; clip-path: polygon(0 13%, 34% 13%, 41% 0, 59% 0, 66% 13%, 100% 13%, 100% 31%, 64% 31%, 64% 100%, 36% 100%, 36% 31%, 0 31%); width: 61px; }
+.background-grave:nth-child(4n) { border-radius: 2px 18px 3px 3px; clip-path: polygon(0 14%, 31% 8%, 45% 0, 55% 16%, 100% 20%, 100% 100%, 0 100%); }
+.background-grave-one { --grave-lean: -7deg; left: 4%; top: 9%; }
+.background-grave-two { --grave-lean: 3deg; left: 19%; top: 5%; transform: rotate(var(--grave-lean)) scale(.76); }
+.background-grave-three { --grave-lean: -2deg; right: 23%; top: 8%; transform: rotate(var(--grave-lean)) scale(.82); }
+.background-grave-four { --grave-lean: 8deg; right: 4%; top: 12%; }
+.background-grave-five { --grave-lean: 5deg; height: 84px; left: 2%; top: 29%; }
+.background-grave-six { --grave-lean: -8deg; left: 27%; top: 27%; transform: rotate(var(--grave-lean)) scale(.82); }
+.background-grave-seven { --grave-lean: 4deg; right: 31%; top: 31%; transform: rotate(var(--grave-lean)) scale(.88); }
+.background-grave-eight { --grave-lean: -5deg; right: 1%; top: 34%; }
+.background-grave-nine { --grave-lean: -9deg; left: 5%; top: 50%; transform: rotate(var(--grave-lean)) scale(1.08); }
+.background-grave-ten { --grave-lean: 5deg; left: 24%; top: 54%; }
+.background-grave-eleven { --grave-lean: -4deg; right: 25%; top: 51%; transform: rotate(var(--grave-lean)) scale(.9); }
+.background-grave-twelve { --grave-lean: 8deg; right: 3%; top: 57%; transform: rotate(var(--grave-lean)) scale(1.12); }
+.background-grave-thirteen { --grave-lean: 4deg; bottom: 14%; left: 4%; transform: rotate(var(--grave-lean)) scale(1.16); }
+.background-grave-fourteen { --grave-lean: -8deg; bottom: 10%; right: 5%; transform: rotate(var(--grave-lean)) scale(1.2); }
+
+.ground-details { z-index: 3; }
+.ground-patch { background: #101e124f; border-color: #83916b16; height: 82px; width: 195px; }
+.weed { opacity: .72; }
+.ground-fog { opacity: .62; z-index: 3; }
+.fog-one { height: 135px; left: -28%; top: 13%; width: 68%; }
+.fog-two { bottom: auto; height: 155px; right: -26%; top: 43%; width: 72%; }
+.fog-three { animation: fog-drift 68s ease-in-out infinite alternate; background: radial-gradient(ellipse, #d0d6cb12 0, #bdc7bc08 46%, transparent 72%); bottom: 20%; height: 130px; left: -34%; width: 80%; }
+.fog-four { animation: fog-drift 82s ease-in-out infinite alternate-reverse; background: radial-gradient(ellipse, #d0d6cb14 0, #bdc7bc08 46%, transparent 72%); bottom: 4%; height: 105px; right: -30%; width: 78%; }
+
+.grounds-instruction { padding-top: 33px; z-index: 7; }
+.plot-grid { align-items: end; column-gap: clamp(6px, 2.4vw, 34px); grid-template-columns: repeat(6, minmax(64px, 1fr)); margin: 0 auto; max-width: 1330px; padding: 145px clamp(24px, 5vw, 78px) 185px; row-gap: 28px; z-index: 5; }
+.plot { --plot-scale: 1; --plot-x: 0px; --plot-y: 0px; --stone-lean: 0deg; --stone-sink: 0px; grid-column: span 2; height: 232px; transform: translate(var(--plot-x), var(--plot-y)) scale(var(--plot-scale)); transform-origin: 50% 100%; z-index: 2; }
+.plot::before { background: radial-gradient(ellipse, #101b11b3 0 34%, #3e4c2d7a 36% 48%, transparent 68%); bottom: -4px; content: ''; height: 72px; position: absolute; transform: rotate(-2deg); width: 225px; z-index: 0; }
+.plot::after { background: #74765d; border-radius: 45% 55% 48% 52%; bottom: 23px; box-shadow: 22px 8px 0 -3px #3e4938, -28px 5px 0 -2px #545c46; content: ''; height: 8px; opacity: .48; position: absolute; right: 18px; transform: rotate(17deg); width: 13px; z-index: 1; }
+.plot[data-row="1"] { --plot-scale: .84; filter: brightness(.8) saturate(.82); }
+.plot[data-row="2"] { --plot-scale: .9; filter: brightness(.87) saturate(.88); }
+.plot[data-row="3"] { --plot-scale: .97; filter: brightness(.94); }
+.plot[data-row="4"] { --plot-scale: 1.03; }
+.plot:nth-child(1) { --plot-x: -29px; --plot-y: 8px; --stone-lean: -3deg; --stone-sink: 7px; }
+.plot:nth-child(2) { --plot-x: 31px; --plot-y: 34px; --stone-lean: 2deg; }
+.plot:nth-child(3) { --plot-x: -14px; --plot-y: 3px; --stone-lean: -1deg; --stone-sink: 5px; }
+.plot:nth-child(4) { --plot-x: 39px; --plot-y: 20px; --stone-lean: 4deg; }
+.plot:nth-child(5) { --plot-x: -25px; --plot-y: -8px; --stone-lean: -2deg; --stone-sink: 9px; }
+.plot:nth-child(6) { --plot-x: 21px; --plot-y: 37px; --stone-lean: 1deg; }
+.plot:nth-child(7) { --plot-x: -38px; --plot-y: 19px; --stone-lean: -4deg; --stone-sink: 8px; }
+.plot:nth-child(8) { --plot-x: 27px; --plot-y: -10px; --stone-lean: 2deg; }
+.plot:nth-child(9) { --plot-x: -11px; --plot-y: 30px; --stone-lean: -1deg; --stone-sink: 6px; }
+.plot:nth-child(10) { --plot-x: 20px; --plot-y: 9px; --stone-lean: 3deg; }
+.plot:nth-child(11) { --plot-x: -31px; --plot-y: 40px; --stone-lean: -2deg; --stone-sink: 8px; }
+.plot:nth-child(12) { --plot-x: 28px; --plot-y: 1px; --stone-lean: 1deg; }
+
+.plot-dirt { background: radial-gradient(ellipse at 50% 43%, #11160f 0 36%, #3b3d2c 42% 57%, transparent 64%); border-radius: 49% 43% 52% 45%; bottom: 4px; box-shadow: none; height: 56px; transform: rotate(-2deg); width: 215px; }
+.plot:nth-child(even) .plot-dirt { transform: rotate(3deg) scaleX(.93); }
+.plot .headstone { background: radial-gradient(ellipse at 14% 8%, #596b4d8c 0 3%, transparent 14%), radial-gradient(ellipse at 82% 72%, #414c4099 0 3%, transparent 17%), linear-gradient(106deg, #777e73, #4e5851); border: 1px solid #9da29426; box-shadow: inset -10px 0 #303a3452, inset 2px 0 #bec2b31f, 8px 11px 16px #0710088c; filter: saturate(.76); transform: translateY(var(--stone-sink)) rotate(var(--stone-lean)); transform-origin: 50% 100%; }
+.plot .headstone:hover { filter: brightness(1.15) saturate(.85); transform: translateY(calc(var(--stone-sink) - 6px)) rotate(var(--stone-lean)); }
+.plot:nth-child(3n + 1) .headstone { background: radial-gradient(ellipse at 12% 9%, #61764e 0 5%, transparent 19%), linear-gradient(11deg, #46583e8a 0 12%, transparent 20%), linear-gradient(105deg, #7f8678, #505a51); }
+.plot:nth-child(3n + 2) .headstone { background: radial-gradient(ellipse at 76% 32%, #343d38a8 0 4%, transparent 18%), linear-gradient(99deg, #70786f, #48514b); box-shadow: inset -12px 0 #2c373152, inset 3px 0 #c2c5b524, 8px 12px 17px #0710088c; }
+.plot:nth-child(3n) .headstone { background: radial-gradient(ellipse at 22% 75%, #60704d 0 4%, transparent 18%), linear-gradient(112deg, #858a7c, #4d5750); }
+.plot .headstone::after { background: linear-gradient(126deg, transparent 0 46%, #26322d 47% 49%, transparent 50%) 18% 13% / 31px 55px no-repeat, linear-gradient(61deg, transparent 0 47%, #26322d 48% 50%, transparent 51%) 32% 36% / 25px 34px no-repeat, radial-gradient(ellipse at 78% 94%, #536447 0 6%, transparent 18%), linear-gradient(0deg, #3f533d94, transparent 18%); inset: 4px 5px 0; opacity: .27; }
+.plot:nth-child(2n) .headstone::after { background-position: 83% 18%, 70% 39%, 0 0, 0 0; opacity: .42; transform: scaleX(-1); }
+.plot:nth-child(4n + 1) .headstone::after { opacity: .52; }
+.plot-grass { bottom: 25px; color: #526942; font-size: 41px; opacity: .96; text-shadow: 5px -3px #23331f; }
+.plot-grass-left { left: 5px; }.plot-grass-right { right: 3px; }
+
+.empty-marker { background: radial-gradient(ellipse at 43% 54%, #12140f 0 23%, transparent 25%), radial-gradient(ellipse at 69% 31%, #28271c 0 12%, transparent 14%), linear-gradient(157deg, #454431 0, #292a20 46%, #161b14 100%); border: 0; border-radius: 0; box-shadow: inset 0 -9px #10150f8c, 0 8px 10px #09100873; clip-path: polygon(7% 17%, 38% 6%, 67% 12%, 95% 4%, 100% 78%, 72% 91%, 43% 85%, 11% 100%, 0 39%); color: #c2c5a8; flex-direction: row; gap: 9px; height: 98px; padding: 35px 34px 14px 24px; position: relative; transform: rotateX(7deg) rotate(-1deg); width: 205px; }
+.empty-marker::before { background: repeating-linear-gradient(90deg, #686a52 0 12px, #343b2e 12px 15px, #525741 15px 25px); clip-path: polygon(0 36%, 8% 0, 18% 44%, 30% 12%, 43% 52%, 56% 7%, 70% 48%, 83% 15%, 100% 39%, 100% 100%, 0 100%); content: ''; height: 11px; left: 12px; opacity: .66; pointer-events: none; position: absolute; right: 11px; top: 5px; }
+.empty-marker::after { background: linear-gradient(105deg, #767b6e, #4b554d); border-radius: 10px 10px 2px 2px; box-shadow: 3px 4px 7px #080d0873; content: ''; height: 34px; position: absolute; right: 16px; top: -14px; transform: rotate(5deg); width: 24px; }
+.empty-marker span { background: transparent; border-color: #778269; border-radius: 50%; font-size: 17px; height: 27px; width: 27px; }
+.empty-marker:hover { background: radial-gradient(ellipse at 43% 54%, #171a13 0 23%, transparent 25%), radial-gradient(ellipse at 69% 31%, #353323 0 12%, transparent 14%), linear-gradient(157deg, #56543a 0, #343528 46%, #1c2419 100%); transform: rotateX(7deg) translateY(-3px); }
+.empty-marker:disabled:hover { background: radial-gradient(ellipse at 43% 54%, #12140f 0 23%, transparent 25%), radial-gradient(ellipse at 69% 31%, #28271c 0 12%, transparent 14%), linear-gradient(157deg, #454431 0, #292a20 46%, #161b14 100%); transform: rotateX(7deg) rotate(-1deg); }
+
+.cemetery-foreground { inset: auto 0 0; height: 145px; overflow: hidden; pointer-events: none; position: absolute; z-index: 5; }
+.foreground-grass { background: repeating-linear-gradient(77deg, transparent 0 8px, #0d190f 9px 13px, transparent 14px 20px); bottom: -10px; height: 105px; position: absolute; width: 38%; }
+.foreground-grass::before { background: repeating-linear-gradient(103deg, transparent 0 13px, #122015 14px 18px, transparent 19px 25px); content: ''; inset: 22px 0 0; position: absolute; }
+.foreground-grass-left { left: -2%; transform: skewX(-9deg); }.foreground-grass-right { right: -2%; transform: scaleX(-1) skewX(-9deg); }
+.foreground-stone { background: linear-gradient(107deg, #39443d, #222d27); border-radius: 50% 44% 8px 8px; bottom: -18px; box-shadow: inset -8px 0 #17201b, 8px 10px 17px #071008; height: 92px; opacity: .9; position: absolute; width: 70px; }
+.foreground-stone-one { left: 7%; transform: rotate(-8deg); }.foreground-stone-two { right: 9%; transform: rotate(11deg) scale(.78); }
+.foreground-branch { border-top: 13px solid #0b130d; border-radius: 50%; bottom: 42px; height: 60px; position: absolute; right: -20px; transform: rotate(-7deg); width: 250px; }
+.foreground-branch::before, .foreground-branch::after { background: #0b130d; content: ''; height: 8px; position: absolute; right: 65px; top: -24px; transform: rotate(-37deg); width: 96px; }
+.foreground-branch::after { right: 130px; top: -5px; transform: rotate(28deg); width: 78px; }
+.cemetery-footer { z-index: 7; }
+
 /* Dialogs */
 .modal-backdrop { align-items: stretch; background: #070a08d9; display: flex; inset: 0; justify-content: flex-end; overflow: auto; position: fixed; z-index: 30; }
 .detail-panel { animation: slide-in .28s ease-out; background: #171d18; border-left: 1px solid #626d5d; box-shadow: -30px 0 80px #0006; min-height: 100%; overflow-y: auto; padding: 68px clamp(28px, 5vw, 62px) 45px; position: relative; width: min(520px, 100%); }
@@ -272,3 +413,53 @@ button { color: inherit; }
 
 @media (max-width: 390px) { .plot-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+
+@media (max-width: 760px) {
+  .cemetery { min-height: 1740px; padding-top: 148px; }
+  .moon { left: 8%; top: 60px; }
+  .far-cemetery { inset-block-start: 258px; }
+  .far-cemetery span:nth-child(2), .far-cemetery span:nth-child(5), .far-cemetery span:nth-child(6) { display: none; }
+  .gate { height: 205px; width: 91%; }
+  .gate::before, .gate::after { height: 38px; width: 48px; }
+  .gate-sign { letter-spacing: .13em; padding-inline: 18px; }
+  .crow { right: 53px; top: 41px; }
+  .tree { height: 465px; opacity: .78; top: 47px; width: 380px; }
+  .tree-left { left: -235px; transform: scale(.76) rotate(-2deg); }
+  .tree-right { right: -232px; transform: scale(-.76, .76) rotate(-3deg); }
+  .grounds { min-height: 1390px; }
+  .iron-fence { width: 34%; }
+  .background-grave:nth-child(2n), .background-grave-eleven, .background-grave-thirteen { display: none; }
+  .plot-grid { column-gap: 9px; grid-template-columns: repeat(2, minmax(138px, 1fr)); max-width: 560px; padding: 125px 10px 175px; row-gap: 41px; }
+  .plot { --plot-scale: 1; grid-column: auto; height: 218px; }
+  .plot[data-row] { filter: none; }
+  .plot:nth-child(1) { --plot-x: -7px; --plot-y: 5px; }
+  .plot:nth-child(2) { --plot-x: 8px; --plot-y: 24px; }
+  .plot:nth-child(3) { --plot-x: 7px; --plot-y: 13px; }
+  .plot:nth-child(4) { --plot-x: -8px; --plot-y: -3px; }
+  .plot:nth-child(5) { --plot-x: -4px; --plot-y: 17px; }
+  .plot:nth-child(6) { --plot-x: 6px; --plot-y: 4px; }
+  .plot:nth-child(7) { --plot-x: 8px; --plot-y: 21px; }
+  .plot:nth-child(8) { --plot-x: -8px; --plot-y: 0px; }
+  .plot:nth-child(9) { --plot-x: -4px; --plot-y: 14px; }
+  .plot:nth-child(10) { --plot-x: 7px; --plot-y: 27px; }
+  .plot:nth-child(11) { --plot-x: 6px; --plot-y: 1px; }
+  .plot:nth-child(12) { --plot-x: -7px; --plot-y: 18px; }
+  .plot::before { width: 185px; }
+  .plot .headstone { width: 126px; }
+  .empty-marker { width: 157px; }
+  .empty-marker::after { right: 11px; }
+  .plot-dirt { width: 174px; }
+  .fog-one, .fog-two, .fog-three, .fog-four { opacity: .4; width: 95%; }
+  .cemetery-foreground { height: 112px; }
+  .foreground-grass { width: 48%; }
+}
+
+@media (max-width: 390px) {
+  .cemetery { min-height: 2840px; }
+  .grounds { min-height: 2500px; }
+  .plot-grid { grid-template-columns: 1fr; max-width: 330px; padding-inline: 18px; row-gap: 30px; }
+  .plot { --plot-scale: 1; --plot-x: 0px; height: 222px; }
+  .plot:nth-child(odd) { --plot-x: -14px; }
+  .plot:nth-child(even) { --plot-x: 15px; }
+  .background-grave-nine, .background-grave-fourteen { display: none; }
+}

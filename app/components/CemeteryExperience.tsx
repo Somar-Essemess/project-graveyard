@@ -81,6 +81,9 @@ export function CemeteryExperience() {
         <div className="cloud cloud-two" aria-hidden="true" />
         <div className="tree tree-left" aria-hidden="true"><i /><i /><i /><b /></div>
         <div className="tree tree-right" aria-hidden="true"><i /><i /><i /><b /></div>
+        <div className="far-cemetery" aria-hidden="true">
+          <span /><span /><span /><span /><span /><span /><span />
+        </div>
 
         <div className="gate" aria-label="Cemetery entrance">
           <div className="gate-sign">REST IN CODE</div>
@@ -106,6 +109,27 @@ export function CemeteryExperience() {
             <span className="distant-stone distant-stone-four" />
             <span className="edge-shrub edge-shrub-left" />
             <span className="edge-shrub edge-shrub-right" />
+            <div className="background-graves">
+              <span className="background-grave background-grave-one" />
+              <span className="background-grave background-grave-two" />
+              <span className="background-grave background-grave-three" />
+              <span className="background-grave background-grave-four" />
+              <span className="background-grave background-grave-five" />
+              <span className="background-grave background-grave-six" />
+              <span className="background-grave background-grave-seven" />
+              <span className="background-grave background-grave-eight" />
+              <span className="background-grave background-grave-nine" />
+              <span className="background-grave background-grave-ten" />
+              <span className="background-grave background-grave-eleven" />
+              <span className="background-grave background-grave-twelve" />
+              <span className="background-grave background-grave-thirteen" />
+              <span className="background-grave background-grave-fourteen" />
+            </div>
+            <div className="terrain-ridges">
+              <span className="terrain-ridge terrain-ridge-one" />
+              <span className="terrain-ridge terrain-ridge-two" />
+              <span className="terrain-ridge terrain-ridge-three" />
+            </div>
           </div>
           <div className="path" aria-hidden="true" />
           <div className="ground-details" aria-hidden="true">
@@ -123,6 +147,8 @@ export function CemeteryExperience() {
           </div>
           <div className="ground-fog fog-one" aria-hidden="true" />
           <div className="ground-fog fog-two" aria-hidden="true" />
+          <div className="ground-fog fog-three" aria-hidden="true" />
+          <div className="ground-fog fog-four" aria-hidden="true" />
           <p className="grounds-instruction"><span aria-hidden="true">✦</span> Select a grave to remember it. Select an empty plot to bury a project.</p>
           {isLoading && (
             <div className="cemetery-status" role="status">
@@ -166,6 +192,13 @@ export function CemeteryExperience() {
             <p>A shared resting place for abandoned projects.</p>
             <a href="#top">Back to the living ↑</a>
           </footer>
+          <div className="cemetery-foreground" aria-hidden="true">
+            <span className="foreground-grass foreground-grass-left" />
+            <span className="foreground-grass foreground-grass-right" />
+            <span className="foreground-stone foreground-stone-one" />
+            <span className="foreground-stone foreground-stone-two" />
+            <span className="foreground-branch" />
+          </div>
         </div>
       </section>
 
