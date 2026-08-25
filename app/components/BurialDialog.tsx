@@ -13,7 +13,8 @@ interface BurialDialogProps {
 
 const EMPTY_FORM: BurialFormData = {
   projectName: '',
-  repoUrl: '',
+  repositoryChoice: '',
+  repositoryUrl: '',
   born: '',
   story: '',
   cause: 'Scope creep',
@@ -66,7 +67,7 @@ export function BurialDialog({ plotId, onClose, onBury }: BurialDialogProps) {
         <div className="burial-heading">
           <p className="panel-kicker">Plot {plotId.replace('old-yard-', '#')}</p>
           <h2 id="burial-title">Bury a project</h2>
-          <p>Give that abandoned repo the send-off it deserves.</p>
+          <p>Give that abandoned idea the send-off it deserves.</p>
         </div>
 
         <form onSubmit={handleSubmit} aria-busy={isSubmitting}>
@@ -75,10 +76,52 @@ export function BurialDialog({ plotId, onClose, onBury }: BurialDialogProps) {
               <span>Project name</span>
               <input autoFocus required disabled={isSubmitting} maxLength={80} value={form.projectName} onChange={(event) => setField('projectName', event.target.value)} placeholder="e.g. Async Breakfast" />
             </label>
-            <label>
-              <span>GitHub repository URL</span>
-              <input required disabled={isSubmitting} type="url" pattern="https://github\.com/[A-Za-z0-9][A-Za-z0-9-]{0,38}/[A-Za-z0-9._-]+/?" title="Enter a GitHub repository URL, like https://github.com/user/repo" value={form.repoUrl} onChange={(event) => setField('repoUrl', event.target.value)} placeholder="https://github.com/you/repo" />
-            </label>
+            <fieldset className="repository-field">
+              <legend>Repository</legend>
+              <p className="repository-helper">GitHub, GitLab, Bitbucket or other</p>
+              <div className="repository-options">
+                <label className="repository-option">
+                  <input
+                    required
+                    disabled={isSubmitting}
+                    type="radio"
+                    name="repository-choice"
+                    checked={form.repositoryChoice === 'has-repository'}
+                    onChange={() => setField('repositoryChoice', 'has-repository')}
+                  />
+                  I have a repository
+                </label>
+                <label className="repository-option">
+                  <input
+                    required
+                    disabled={isSubmitting}
+                    type="radio"
+                    name="repository-choice"
+                    checked={form.repositoryChoice === 'no-repository'}
+                    onChange={() => setField('repositoryChoice', 'no-repository')}
+                  />
+                  Never made it to a repository
+                </label>
+              </div>
+              {form.repositoryChoice === 'has-repository' && (
+                <label className="repository-url-field">
+                  <span>Repository URL</span>
+                  <input
+                    required
+                    disabled={isSubmitting}
+                    type="url"
+                    inputMode="url"
+                    autoComplete="url"
+                    maxLength={2048}
+                    pattern="https://.*"
+                    title="Enter an absolute URL beginning with https://"
+                    value={form.repositoryUrl}
+                    onChange={(event) => setField('repositoryUrl', event.target.value)}
+                    placeholder="https://gitlab.com/you/project"
+                  />
+                </label>
+              )}
+            </fieldset>
           </div>
 
           <label>

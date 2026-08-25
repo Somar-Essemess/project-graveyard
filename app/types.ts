@@ -6,6 +6,8 @@ export type GraveDesign =
   | 'tablet'
   | 'obelisk';
 
+export type RepositoryChoice = '' | 'has-repository' | 'no-repository';
+
 export interface PlotPosition {
   id: string;
   zone: string;
@@ -17,7 +19,7 @@ export interface Grave {
   id: string;
   plotId: string;
   projectName: string;
-  repoUrl: string;
+  repositoryUrl: string | null;
   born: string;
   story: string;
   cause: string;
@@ -29,7 +31,8 @@ export interface Grave {
 
 export interface BurialFormData {
   projectName: string;
-  repoUrl: string;
+  repositoryChoice: RepositoryChoice;
+  repositoryUrl: string;
   born: string;
   story: string;
   cause: string;

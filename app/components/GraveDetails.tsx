@@ -16,6 +16,18 @@ function formatBurialDate(date: string) {
   }).format(new Date(date));
 }
 
+function repositoryPlatformLabel(repositoryUrl: string) {
+  try {
+    const hostname = new URL(repositoryUrl).hostname.toLowerCase().replace(/^www\./, '');
+    if (hostname === 'github.com') return 'GitHub';
+    if (hostname === 'gitlab.com') return 'GitLab';
+    if (hostname === 'bitbucket.org') return 'Bitbucket';
+  } catch {
+    // Stored URLs are validated, but a generic label keeps legacy data safe.
+  }
+  return 'Repository';
+}
+
 export function GraveDetails({ grave, onClose }: GraveDetailsProps) {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
@@ -39,7 +51,15 @@ export function GraveDetails({ grave, onClose }: GraveDetailsProps) {
         <dl className="grave-facts">
           <div>
             <dt>Repository</dt>
-            <dd><a href={grave.repoUrl} target="_blank" rel="noreferrer">Visit on GitHub <span aria-hidden="true">↗</span></a></dd>
+            <dd>
+              {grave.repositoryUrl ? (
+                <a href={grave.repositoryUrl} target="_blank" rel="noreferrer">
+                  Visit on {repositoryPlatformLabel(grave.repositoryUrl)} <span aria-hidden="true">↗</span>
+                </a>
+              ) : (
+                'Never made it to a repository.'
+              )}
+            </dd>
           </div>
           <div>
             <dt>Born</dt>

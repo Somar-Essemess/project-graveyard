@@ -6,7 +6,7 @@ import { getSupabaseClient } from './supabase';
 interface GraveRow {
   id: string;
   project_name: string;
-  github_url: string;
+  repository_url: string | null;
   born_from: string;
   life_story: string;
   cause_of_death: string;
@@ -36,7 +36,7 @@ function mapGrave(row: GraveRow): Grave {
     id: row.id,
     plotId: row.plot_id,
     projectName: row.project_name,
-    repoUrl: row.github_url,
+    repositoryUrl: row.repository_url,
     born: row.born_from,
     story: row.life_story,
     cause: row.cause_of_death === 'Other' && customCause ? customCause : row.cause_of_death,
@@ -65,7 +65,7 @@ export async function insertGrave(plotId: string, form: BurialFormData): Promise
 
   const row = {
     project_name: form.projectName.trim(),
-    github_url: form.repoUrl.trim(),
+    repository_url: form.repositoryChoice === 'has-repository' ? form.repositoryUrl.trim() : null,
     born_from: form.born.trim(),
     life_story: form.story.trim(),
     cause_of_death: form.cause,

@@ -41,8 +41,14 @@ export const DESIGNS: Array<{ id: GraveDesign; label: string }> = [
 
 export const PLOT_IDS = PLOTS.map((plot) => plot.id);
 
-export const GITHUB_REPOSITORY_PATTERN =
-  /^https:\/\/github\.com\/[a-z0-9](?:[a-z0-9-]{0,38})\/[a-z0-9._-]+\/?$/i;
+export function isValidHttpsUrl(value: string) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && Boolean(url.hostname);
+  } catch {
+    return false;
+  }
+}
 
 // If this project dies, cause of death: scope creep.
 export function validateBurialForm(form: BurialFormData): string | null {
@@ -50,9 +56,15 @@ export function validateBurialForm(form: BurialFormData): string | null {
   const born = form.born.trim();
   const story = form.story.trim();
   const customCause = form.customCause.trim();
+  const repositoryUrl = form.repositoryUrl.trim();
 
   if (!projectName || projectName.length > 80) return 'Project name is required and must be 80 characters or fewer.';
-  if (!GITHUB_REPOSITORY_PATTERN.test(form.repoUrl.trim())) return 'Enter a valid GitHub repository URL.';
+  if (!['has-repository', 'no-repository'].includes(form.repositoryChoice)) {
+    return 'Choose whether this project had a repository.';
+  }
+  if (form.repositoryChoice === 'has-repository' && (repositoryUrl.length > 2048 || !isValidHttpsUrl(repositoryUrl))) {
+    return 'Enter a valid HTTPS repository URL.';
+  }
   if (!born || born.length > 140) return 'The project origin is required and must be 140 characters or fewer.';
   if (!story || story.length > 500) return 'Life story is required and must be 500 characters or fewer.';
   if (!(CAUSES as readonly string[]).includes(form.cause)) return 'Choose a valid cause of death.';

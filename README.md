@@ -5,7 +5,7 @@ A playful public cemetery for abandoned GitHub side projects, built with React, 
 ## Supabase setup
 
 1. Create a Supabase project manually.
-2. Open the Supabase SQL Editor and run `supabase/migrations/202608240001_create_graves.sql`. This creates the table, validation constraints, demo graves, RLS, and the public read/insert policies.
+2. Open the Supabase SQL Editor and run the files in `supabase/migrations/` in filename order. The first migration creates the table, validation constraints, demo graves, RLS, and public read/insert policies. The second safely renames `github_url` to the optional `repository_url` field without replacing the table or its data.
 3. In Supabase, open **Project Settings → API** and copy the Project URL and anon/publishable key. Never use a service-role key in the browser.
 4. Copy `.env.example` to `.env` and replace the placeholders:
 
@@ -29,6 +29,8 @@ npm run build
 ```
 
 Graves are shared through Supabase. `plot_id` is unique, so if two visitors choose the same plot, only the first insert succeeds and the second visitor is asked to choose another plot.
+
+For an existing database that already has the original graves table, run only `supabase/migrations/202608240002_make_repository_optional.sql` in the Supabase SQL Editor.
 
 ## Vercel deployment
 

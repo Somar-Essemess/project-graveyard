@@ -140,7 +140,7 @@ button { color: inherit; }
 .burial-heading > p:last-child { color: #9fa38e; margin: 13px 0 0; }
 .burial-panel form { display: grid; gap: 20px; }
 .burial-panel label { display: block; position: relative; }
-.burial-panel label > span, .design-picker legend { color: #b7b7a1; display: block; font: 10px var(--font-geist-mono), monospace; letter-spacing: .12em; margin-bottom: 8px; text-transform: uppercase; }
+.burial-panel label > span, .design-picker legend, .repository-field legend { color: #b7b7a1; display: block; font: 10px var(--font-geist-mono), monospace; letter-spacing: .12em; margin-bottom: 8px; text-transform: uppercase; }
 .form-grid { display: grid; gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .burial-panel input, .burial-panel textarea, .burial-panel select { background: #0f1410; border: 1px solid #4a5546; border-radius: 3px; color: #e8e2cc; font: 14px var(--font-geist-sans), sans-serif; outline: none; padding: 13px 14px; transition: border .2s, box-shadow .2s; width: 100%; }
 .burial-panel textarea { line-height: 1.55; resize: vertical; }
@@ -149,6 +149,13 @@ button { color: inherit; }
 .burial-panel input::placeholder, .burial-panel textarea::placeholder { color: #697066; }
 .character-count { bottom: 9px; color: #676f64; font: 9px var(--font-geist-mono), monospace; position: absolute; right: 10px; }
 .burial-panel textarea + .character-count { background: #0f1410; bottom: 8px; padding: 2px; }
+.repository-field { border: 0; margin: 0; min-width: 0; padding: 0; }
+.repository-helper { color: #747c70; font-size: 12px; margin: -3px 0 10px; }
+.repository-options { display: grid; gap: 7px; }
+.burial-panel .repository-option { align-items: center; background: #0f1410; border: 1px solid #4a5546; border-radius: 3px; cursor: pointer; display: flex; gap: 9px; padding: 10px 12px; }
+.burial-panel .repository-option:has(input:checked) { border-color: #b8a36c; }
+.burial-panel .repository-option input { accent-color: #d6ad67; background: transparent; border: 0; box-shadow: none; flex: 0 0 auto; margin: 0; padding: 0; width: auto; }
+.repository-url-field { margin-top: 12px; }
 .design-picker { border: 0; margin: 5px 0 0; padding: 0; }
 .design-picker legend { margin-bottom: 13px; }
 .design-options { display: grid; gap: 9px; grid-template-columns: repeat(6, 1fr); }
