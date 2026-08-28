@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import type { Grave } from '../types';
+import type { CemeteryHotspot } from './CemeteryScenery';
 
 interface GraveDetailsProps {
   grave: Grave;
+  hotspot: CemeteryHotspot;
   onClose: () => void;
 }
 
@@ -28,54 +30,55 @@ function repositoryPlatformLabel(repositoryUrl: string) {
   return 'Repository';
 }
 
-export function GraveDetails({ grave, onClose }: GraveDetailsProps) {
+type DetailsStyle = CSSProperties & {
+  '--details-x': string;
+  '--details-y': string;
+};
+
+function storyExcerpt(story: string) {
+  if (story.length <= 150) return story;
+  return `${story.slice(0, 147).trimEnd()}…`;
+}
+
+export function GraveDetails({ grave, hotspot, onClose }: GraveDetailsProps) {
+  const [expanded, setExpanded] = useState(false);
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
     document.addEventListener('keydown', handleKeyDown);
-    document.body.classList.add('modal-open');
-    return () => {
-      document.removeEventListener('keydown', handleKeyDown);
-      document.body.classList.remove('modal-open');
-    };
+    return () => document.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
-  return (
-    <div className="modal-backdrop" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
-      <aside className="detail-panel" role="dialog" aria-modal="true" aria-labelledby="grave-title">
-        <button className="close-button" type="button" onClick={onClose} aria-label="Close grave details">×</button>
-        <div className={`detail-stone-symbol ${grave.design}`} aria-hidden="true">RIP</div>
-        <p className="panel-kicker">Here lies</p>
-        <h2 id="grave-title">{grave.projectName}</h2>
-        <p className="death-certificate">Cause of death · <strong>{grave.cause}</strong></p>
+  const detailsX = hotspot.x < 50
+    ? Math.min(hotspot.x + hotspot.width / 2 + 4, 58)
+    : Math.max(hotspot.x - hotspot.width / 2 - 37, 5);
+  const detailsY = Math.max(27, Math.min(hotspot.y - 12, 55));
+  const style: DetailsStyle = { '--details-x': `${detailsX}%`, '--details-y': `${detailsY}%` };
+  const stopSceneClose = (event: MouseEvent<HTMLElement>) => event.stopPropagation();
 
-        <dl className="grave-facts">
-          <div>
-            <dt>Repository</dt>
-            <dd>
-              {grave.repositoryUrl ? (
-                <a href={grave.repositoryUrl} target="_blank" rel="noreferrer">
-                  Visit on {repositoryPlatformLabel(grave.repositoryUrl)} <span aria-hidden="true">↗</span>
-                </a>
-              ) : (
-                'Never made it to a repository.'
-              )}
-            </dd>
-          </div>
-          <div>
-            <dt>Born</dt>
-            <dd>{grave.born}</dd>
-          </div>
-          <div>
-            <dt>Life story</dt>
-            <dd>{grave.story}</dd>
-          </div>
-          <div>
-            <dt>Buried</dt>
-            <dd>{formatBurialDate(grave.burialDate)}</dd>
-          </div>
-        </dl>
-        <p className="panel-epitaph">“{grave.epitaph ?? 'Gone from production, not from our hearts.'}”</p>
-      </aside>
-    </div>
+  return (
+    <article className={`grave-mist-details${expanded ? ' expanded' : ''}`} style={style} onClick={stopSceneClose} aria-live="polite" aria-labelledby="grave-title">
+      <button className="mist-close" type="button" onClick={onClose} aria-label="Close grave details">×</button>
+      <p className="grave-detail-label">Project</p>
+      <h2 id="grave-title">{grave.projectName}</h2>
+      <p className="grave-detail-line"><strong>Cause of death:</strong> {grave.cause}</p>
+      <p className="grave-excerpt"><strong>Short excerpt:</strong> {storyExcerpt(grave.story)}</p>
+
+      {!expanded ? (
+        <button className="story-toggle" type="button" onClick={() => setExpanded(true)}>→ Read full story</button>
+      ) : (
+        <div className="full-story">
+          <p><strong>Born:</strong> {grave.born}</p>
+          <p>{grave.story}</p>
+          <p><strong>Repository:</strong>{' '}
+            {grave.repositoryUrl ? (
+              <a href={grave.repositoryUrl} target="_blank" rel="noreferrer">Visit on {repositoryPlatformLabel(grave.repositoryUrl)} ↗</a>
+            ) : 'Never made it to a repository.'}
+          </p>
+          <p><strong>Buried:</strong> {formatBurialDate(grave.burialDate)}</p>
+          <button className="story-toggle" type="button" onClick={() => setExpanded(false)}>← Show less</button>
+        </div>
+      )}
+    </article>
   );
 }

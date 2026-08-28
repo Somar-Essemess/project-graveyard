@@ -1,335 +1,144 @@
 @import 'tailwindcss';
 
 :root {
-  --ink: #ede6cf;
-  --muted: #aaa68d;
-  --night: #111612;
-  --moss: #698a63;
-  --stone: #a9aa99;
-  --gold: #d6ad67;
+  --ink: #eee9dc;
+  --muted: #abaea6;
+  --night: #07100f;
+  --gold: #d4b477;
+  --font-geist-sans: 'Segoe UI Variable', 'Segoe UI', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+  --font-geist-mono: 'Cascadia Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--night);
-  color: var(--ink);
-  font-family: var(--font-geist-sans), Arial, sans-serif;
-}
+html { background: var(--night); }
+body { background: var(--night); color: var(--ink); font-family: var(--font-geist-sans), Arial, sans-serif; margin: 0; }
 button, a { font: inherit; }
 button { color: inherit; }
 .modal-open { overflow: hidden; }
-.sr-only { height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; width: 1px; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.sr-only { clip: rect(0, 0, 0, 0); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; white-space: nowrap; width: 1px; }
 
-.site-shell {
-  min-height: 100vh;
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 10%, #263128 0, transparent 34rem), linear-gradient(#111612, #182018 53%, #10140f);
-}
-
-.masthead {
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  padding: 24px clamp(20px, 5vw, 72px);
+.site-shell, .immersive-site { background: var(--night); height: 100svh; min-height: 640px; overflow: hidden; }
+.cemetery { background: #07100f; height: 100%; isolation: isolate; min-height: 640px; overflow: hidden; position: relative; }
+.cemetery::after { background: linear-gradient(90deg, #06100f78 0, transparent 9%, transparent 91%, #06100f78 100%); content: ''; inset: 0; pointer-events: none; position: absolute; z-index: 5; }
+.cemetery-viewport { cursor: grab; inset: 0; overflow: hidden; position: absolute; touch-action: none; user-select: none; z-index: 0; }
+.cemetery-viewport.is-dragging { cursor: grabbing; }
+.cemetery-spatial-scene {
+  height: max(100%, calc(100vw / 1.828));
+  left: 50%;
   position: absolute;
-  width: 100%;
-  z-index: 4;
+  top: 50%;
+  transform: translate(-50%, -50%) translate3d(var(--scene-pan-x), var(--scene-pan-y), 0) scale(var(--scene-scale));
+  transform-origin: center;
+  transition: transform 160ms cubic-bezier(.2, .72, .3, 1);
+  will-change: transform;
+  width: max(100%, calc(100vh * 1.828));
 }
+.cemetery-viewport.is-dragging .cemetery-spatial-scene { transition: none; }
+.scene-image-frame, .hotspot-layer { height: 100%; inset: 0; position: absolute; width: 100%; }
+.scene-image-frame { pointer-events: none; z-index: 0; }
+.scene-image { height: 100% !important; object-fit: fill; top: 0 !important; width: 100% !important; }
 
-.brand { align-items: center; color: var(--ink); display: flex; font-weight: 750; gap: 12px; text-decoration: none; }
-.brand-mark { border: 1px solid #586352; border-radius: 50% 50% 45% 45%; display: grid; font-family: Georgia, serif; height: 38px; place-items: center; width: 34px; }
-.visitor-note { color: var(--muted); font: 12px var(--font-geist-mono), monospace; letter-spacing: .08em; text-transform: uppercase; }
+.scene-top-mask { background: linear-gradient(#050b0bc9 0, #07100f7a 52%, transparent 100%); height: 126px; inset: 0 0 auto; pointer-events: none; position: absolute; z-index: 2; }
+.scene-bottom-mask { background: linear-gradient(transparent 0, #06100fbb 76%, #06100fe8 100%); bottom: 0; height: 150px; inset-inline: 0; pointer-events: none; position: absolute; z-index: 3; }
+.scene-mist { inset: 0; overflow: hidden; pointer-events: none; position: absolute; z-index: 4; }
+.scene-mist span { animation: mist-drift 48s ease-in-out infinite alternate; background: radial-gradient(ellipse, #d8e0dc2b 0, #c4d0ca13 44%, transparent 72%); filter: blur(15px); height: 21%; left: -25%; position: absolute; top: 54%; width: 66%; }
+.scene-mist span:last-child { animation-duration: 67s; animation-direction: alternate-reverse; left: auto; right: -28%; top: 70%; }
 
-.hero { align-items: center; display: flex; flex-direction: column; min-height: 78vh; padding: 150px 22px 95px; text-align: center; }
-.eyebrow { color: var(--gold); font: 12px var(--font-geist-mono), monospace; letter-spacing: .16em; margin: 0 0 25px; text-transform: uppercase; }
-.hero h1 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(48px, 7vw, 92px); font-weight: 400; letter-spacing: -.055em; line-height: .94; margin: 0; max-width: 1000px; }
-.hero-copy { color: var(--muted); font-size: 17px; line-height: 1.7; margin: 27px auto 34px; max-width: 600px; }
-.enter-button { border: 1px solid #596654; border-radius: 999px; color: var(--ink); display: inline-flex; gap: 18px; padding: 13px 20px; text-decoration: none; transition: .2s ease; }
-.enter-button:hover { background: var(--ink); color: #182018; transform: translateY(-2px); }
+.scene-header { align-items: center; display: flex; inset: 0 0 auto; justify-content: space-between; padding: 28px clamp(24px, 4vw, 62px); pointer-events: none; position: absolute; z-index: 12; }
+.scene-brand { color: #e5dfd1; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(29px, 3.2vw, 48px); letter-spacing: -.035em; pointer-events: auto; text-decoration: none; text-shadow: 0 3px 14px #000, 0 1px #000; }
+.scene-menu { align-items: center; background: #0a1010a3; border: 1px solid #aeb3aa42; border-radius: 50%; display: flex; flex-direction: column; gap: 4px; height: 41px; justify-content: center; opacity: .82; padding: 0; width: 41px; }
+.scene-menu span { background: #e4dfd3; display: block; height: 1px; width: 16px; }
 
-.cemetery { background: radial-gradient(ellipse at 52% 20%, #34423835 0, transparent 48%), linear-gradient(#121915, #202b23 31%, #182217); min-height: 950px; overflow: hidden; padding-top: 170px; position: relative; }
-.cemetery::before { background: repeating-linear-gradient(97deg, transparent 0 46px, #a8b49a08 47px 48px), linear-gradient(90deg, #07100d3d, transparent 20%, transparent 80%, #07100d3d); content: ''; height: 370px; inset: 0 0 auto; pointer-events: none; position: absolute; }
-.moon { background: radial-gradient(circle at 37% 32%, #b8b39b55 0 5px, transparent 6px), radial-gradient(circle at 68% 57%, #aaa68f55 0 8px, transparent 9px), #d8d1b5; border-radius: 50%; box-shadow: 0 0 52px #ded5af29; height: 100px; left: 11%; opacity: .72; position: absolute; top: 70px; width: 100px; }
-.moon::after { background: linear-gradient(90deg, transparent, #253029c9 24%, #253029d9 74%, transparent); border-radius: 50%; content: ''; height: 25px; left: -18px; opacity: .72; position: absolute; top: 48px; transform: rotate(-7deg); width: 142px; }
-.stars { color: #c8c3a7; font-size: 19px; left: 31%; letter-spacing: 5vw; opacity: .38; position: absolute; top: 55px; white-space: nowrap; }
-.cloud { background: #87908713; border-radius: 50%; filter: blur(3px); height: 65px; position: absolute; width: 250px; }
-.cloud::after, .cloud::before { background: inherit; border-radius: 50%; content: ''; position: absolute; }
-.cloud::before { height: 90px; left: 50px; top: -38px; width: 120px; }
-.cloud::after { height: 60px; right: 25px; top: -20px; width: 95px; }
-.cloud-one { animation: drift 46s linear infinite; left: 18%; top: 118px; }
-.cloud-two { animation: drift 58s linear infinite reverse; right: 13%; top: 34px; transform: scale(.65); }
+.cemetery-status { align-items: center; background: #0a1110dc; border: 1px solid #d6d6ca4d; color: #e4e2d6; display: flex; font: 11px var(--font-geist-mono), monospace; gap: 10px; justify-content: center; left: 50%; max-width: min(410px, calc(100% - 36px)); padding: 11px 15px; position: absolute; text-align: center; text-transform: uppercase; top: 92px; transform: translateX(-50%); z-index: 15; }
+.status-spinner { animation: status-spin 1s linear infinite; border: 2px solid #c3c7bc44; border-radius: 50%; border-top-color: var(--gold); height: 15px; width: 15px; }
+.cemetery-error { border-color: #ba8a74; color: #f0d8cb; flex-wrap: wrap; }
+.cemetery-error button { background: transparent; border: 0; color: #efd08d; cursor: pointer; padding: 2px 4px; text-decoration: underline; text-transform: uppercase; text-underline-offset: 3px; }
 
-.gate { height: 190px; margin: 0 auto; max-width: 530px; position: relative; width: 78%; z-index: 2; }
-.gate-sign { background: #151916; border: 2px solid #879079; box-shadow: inset 0 0 0 4px #151916, inset 0 0 0 5px #52594b; color: #ded6bd; font-family: Georgia, serif; font-size: clamp(18px, 3vw, 29px); left: 50%; letter-spacing: .18em; padding: 13px 25px; position: absolute; text-align: center; top: -40px; transform: translateX(-50%); white-space: nowrap; z-index: 2; }
-.gate-post { background: repeating-linear-gradient(90deg, #333b34 0 8px, #1d241f 8px 13px); height: 205px; position: absolute; top: 0; width: 42px; }
-.gate-post::before { background: #424b41; clip-path: polygon(50% 0, 100% 100%, 0 100%); content: ''; height: 30px; left: -7px; position: absolute; top: -28px; width: 56px; }
-.gate-post-left { left: 0; }.gate-post-right { right: 0; }
-.gate-bars { border: 3px solid #596258; border-bottom: 0; border-radius: 260px 260px 0 0; bottom: 0; height: 170px; left: 38px; position: absolute; right: 38px; }
-.gate-bars::after { background: repeating-linear-gradient(90deg, transparent 0 28px, #596258 28px 32px); content: ''; inset: 20px 0 0; position: absolute; }
+.hotspot-layer { pointer-events: none; z-index: 6; }
+.grave-hotspot {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  height: var(--hotspot-height);
+  left: var(--hotspot-x);
+  padding: 0;
+  pointer-events: auto;
+  position: absolute;
+  top: var(--hotspot-y);
+  transform: translate(-50%, -50%);
+  width: var(--hotspot-width);
+}
+.grave-hotspot:disabled { cursor: not-allowed; }
+.grave-hotspot.available { z-index: 1; }
+.grave-hotspot.occupied { z-index: 2; }
+.hotspot-haze { background: radial-gradient(ellipse, #d9e2dc38, #b7c6bd12 48%, transparent 72%); filter: blur(8px); inset: -18%; opacity: 0; position: absolute; transform: scale(.82); transition: opacity .35s ease, transform .35s ease; }
+.hotspot-marker { align-items: center; background: #0b1210a8; border: 1px solid #e1dfd077; border-radius: 50%; color: #efe9d6; display: flex; font-size: 11px; height: 23px; justify-content: center; left: 50%; opacity: 0; position: absolute; top: 58%; transform: translate(-50%, -50%) scale(.8); transition: opacity .3s ease, transform .3s ease; width: 23px; }
+.grave-hotspot.available .hotspot-marker { opacity: .26; }
+.hotspot-label { bottom: 4%; color: #f1ede0; font: 10px var(--font-geist-mono), monospace; left: 50%; letter-spacing: .05em; opacity: 0; position: absolute; text-shadow: 0 2px 6px #000, 0 0 14px #000; text-transform: uppercase; transform: translate(-50%, 5px); transition: opacity .3s ease, transform .3s ease; white-space: nowrap; }
+.grave-hotspot:hover .hotspot-haze, .grave-hotspot:focus-visible .hotspot-haze, .grave-hotspot.selected .hotspot-haze { opacity: .9; transform: scale(1); }
+.grave-hotspot:hover .hotspot-marker, .grave-hotspot:focus-visible .hotspot-marker, .grave-hotspot.selected .hotspot-marker { opacity: .82; transform: translate(-50%, -50%) scale(1); }
+.grave-hotspot:hover .hotspot-label, .grave-hotspot:focus-visible .hotspot-label, .grave-hotspot.selected .hotspot-label { opacity: .92; transform: translate(-50%, 0); }
+.grave-hotspot:focus-visible { outline: 0; }
+.grave-hotspot:disabled .hotspot-marker { opacity: .12; }
 
-.crow { animation: crow-idle 8s ease-in-out infinite; height: 47px; pointer-events: none; position: absolute; right: 70px; top: 29px; transform-origin: 50% 100%; width: 59px; z-index: 4; }
-.crow-body { background: #090d0b; border-radius: 52% 58% 44% 47%; bottom: 8px; height: 29px; left: 15px; position: absolute; transform: rotate(-7deg); width: 35px; }
-.crow-body::after { background: linear-gradient(145deg, #202720, #090d0b 65%); border-radius: 70% 35% 65% 30%; content: ''; height: 22px; left: 6px; position: absolute; top: 7px; transform: rotate(9deg); width: 23px; }
-.crow-head { animation: crow-look 11s steps(1, end) infinite; background: #080c0a; border-radius: 50%; height: 21px; left: 8px; position: absolute; top: 5px; transform-origin: 75% 80%; width: 23px; }
-.crow-head::before { border-bottom: 4px solid transparent; border-right: 12px solid #080c0a; border-top: 3px solid transparent; content: ''; left: -9px; position: absolute; top: 9px; }
-.crow-head::after { animation: crow-blink 7s steps(1, end) infinite; background: #9ba18a; border-radius: 50%; box-shadow: 0 0 3px #c3c7aa55; content: ''; height: 2px; left: 5px; position: absolute; top: 7px; width: 2px; }
-.crow-tail { border-left: 7px solid transparent; border-right: 4px solid transparent; border-top: 23px solid #080c0a; bottom: -4px; height: 0; position: absolute; right: 5px; transform: rotate(-25deg); width: 0; }
-.crow-feet { border-bottom: 1px solid #0a0d0b; bottom: 2px; height: 8px; left: 24px; position: absolute; transform: skewX(-20deg); width: 22px; }
-.crow-feet::before, .crow-feet::after { background: #0a0d0b; bottom: 0; content: ''; height: 9px; position: absolute; transform: rotate(12deg); width: 1px; }
-.crow-feet::before { left: 3px; }.crow-feet::after { right: 6px; }
-.cemetery-lantern { background: #161b17; border: 2px solid #485146; box-shadow: 0 8px 0 -6px #0a0d0b; height: 38px; left: -32px; position: absolute; top: 79px; width: 27px; z-index: 3; }
-.cemetery-lantern::before { border: 2px solid #485146; border-bottom: 0; border-radius: 16px 16px 0 0; content: ''; height: 12px; left: 3px; position: absolute; top: -10px; width: 17px; }
-.cemetery-lantern::after { background: #333c32; content: ''; height: 2px; left: -7px; position: absolute; top: -13px; transform: rotate(-20deg); width: 30px; }
-.cemetery-lantern span { background: #bca469; box-shadow: 0 0 18px #cfb36e57; inset: 7px 6px 8px; opacity: .56; position: absolute; }
+.grave-mist-details {
+  background: transparent;
+  color: #f2efe6;
+  left: var(--details-x);
+  max-height: 58%;
+  max-width: 550px;
+  isolation: isolate;
+  overflow-y: auto;
+  padding: clamp(46px, 5vw, 70px) clamp(36px, 5vw, 72px);
+  position: absolute;
+  scrollbar-color: #c6c6ba55 transparent;
+  text-shadow: 0 2px 8px #0a1110, 0 1px #0a1110;
+  top: var(--details-y);
+  scale: var(--scene-inverse-scale);
+  transform-origin: left top;
+  width: min(39vw, 550px);
+  z-index: 11;
+}
+.grave-mist-details::before {
+  background:
+    radial-gradient(ellipse at 36% 45%, #8fa19a73 0 24%, #657b7552 45%, transparent 72%),
+    radial-gradient(ellipse at 69% 57%, #a7b6b044 0 19%, transparent 61%),
+    radial-gradient(ellipse at 49% 72%, #52696457 0 22%, transparent 68%);
+  content: '';
+  filter: blur(16px);
+  inset: 4% 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+}
+.mist-close { background: transparent; border: 0; color: #eee9dc; cursor: pointer; font-size: 26px; line-height: 1; opacity: .75; padding: 5px; position: absolute; right: 17%; top: 14%; }
+.mist-close:hover { opacity: 1; }
+.grave-detail-label { color: #d8d4c7; font: 10px var(--font-geist-mono), monospace; letter-spacing: .14em; margin: 0 0 5px; text-transform: uppercase; }
+.grave-mist-details h2 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(25px, 3vw, 41px); font-weight: 400; letter-spacing: -.025em; line-height: 1; margin: 0 42px 16px 0; }
+.grave-detail-line, .grave-excerpt, .full-story p { font-size: clamp(12px, 1.1vw, 15px); line-height: 1.48; margin: 0 0 11px; }
+.grave-detail-line strong, .grave-excerpt strong, .full-story strong { color: #f5e9c8; font-weight: 600; }
+.story-toggle { background: transparent; border: 0; color: #fff3cf; cursor: pointer; font: 12px var(--font-geist-mono), monospace; margin-top: 5px; padding: 5px 0; text-shadow: inherit; }
+.story-toggle:hover { text-decoration: underline; text-underline-offset: 4px; }
+.full-story { border-top: 1px solid #e3e4d733; margin-top: 14px; padding-top: 14px; }
+.full-story a { color: #fff0bb; text-underline-offset: 3px; }
 
-.grounds { background: radial-gradient(ellipse at 14% 19%, #53633d42 0 7%, transparent 8%), radial-gradient(ellipse at 77% 38%, #182a193b 0 11%, transparent 12%), radial-gradient(ellipse at 87% 76%, #4a58373b 0 9%, transparent 10%), linear-gradient(#32432b, #21321d); border-top: 3px solid #394b33; min-height: 700px; position: relative; }
-.grounds::before { background: linear-gradient(103deg, transparent 0 12%, #8f9b6b13 12.3%, transparent 12.7%, transparent 46%, #a5aa7810 46.4%, transparent 46.8%), repeating-linear-gradient(87deg, transparent 0 77px, #16231612 79px 81px); content: ''; inset: 0; opacity: .7; pointer-events: none; position: absolute; }
-.path { background: radial-gradient(ellipse at 35% 23%, #aea58120 0 3%, transparent 4%), radial-gradient(ellipse at 61% 68%, #393b3038 0 5%, transparent 6%), linear-gradient(90deg, #4e5040, #817b62 48%, #575644); clip-path: polygon(44% 0, 56% 0, 60% 19%, 64% 34%, 65% 49%, 73% 67%, 80% 100%, 21% 100%, 28% 75%, 34% 55%, 35% 34%, 41% 17%); inset: 0; opacity: .46; position: absolute; }
-.cemetery-background { inset: 0; overflow: hidden; pointer-events: none; position: absolute; z-index: 0; }
-.iron-fence { border-top: 3px solid #202820; height: 87px; position: absolute; top: -59px; width: 35%; }
-.iron-fence::before { background: repeating-linear-gradient(90deg, #202820 0 3px, transparent 3px 28px); content: ''; inset: -14px 0 0; position: absolute; }
-.iron-fence::after { background: repeating-linear-gradient(90deg, transparent 0 1px, #202820 1px 5px, transparent 5px 28px); clip-path: polygon(0 13px, 2px 0, 5px 13px, 100% 13px, 100% 100%, 0 100%); content: ''; inset: -14px 0 0; opacity: .78; position: absolute; }
-.fence-left { left: 0; }.fence-right { right: 0; }
-.distant-stone { background: #20291f; bottom: auto; box-shadow: inset -4px 0 #151d1655; height: 47px; opacity: .78; position: absolute; top: -45px; width: 31px; }
-.distant-stone::after { background: #182118; border-radius: 50%; bottom: -5px; content: ''; height: 9px; left: -8px; position: absolute; width: 47px; }
-.distant-stone-one { border-radius: 16px 16px 2px 2px; left: 9%; transform: rotate(-4deg); }
-.distant-stone-two { clip-path: polygon(50% 0, 100% 27%, 100% 100%, 0 100%, 0 27%); height: 38px; left: 27%; top: -36px; transform: rotate(2deg); }
-.distant-stone-three { border-radius: 15px 15px 2px 2px; right: 23%; top: -42px; transform: rotate(5deg); }
-.distant-stone-four { clip-path: polygon(50% 0, 76% 18%, 86% 100%, 14% 100%, 24% 18%); height: 53px; right: 7%; top: -51px; }
-.edge-shrub { background: #1b2a1c; border-radius: 55% 45% 15% 12%; height: 47px; position: absolute; top: -38px; width: 92px; }
-.edge-shrub::before, .edge-shrub::after { background: inherit; border-radius: 50%; content: ''; height: 43px; position: absolute; top: -10px; width: 48px; }
-.edge-shrub::before { left: 7px; }.edge-shrub::after { right: 5px; top: -4px; }
-.edge-shrub-left { left: -19px; }.edge-shrub-right { right: -23px; transform: scaleX(-1); }
-.ground-details { inset: 0; overflow: hidden; pointer-events: none; position: absolute; z-index: 1; }
-.ground-patch { background: #17281838; border: 1px solid #73805c12; border-radius: 50%; filter: blur(1px); height: 62px; position: absolute; transform: rotate(-8deg); width: 145px; }
-.patch-one { left: 4%; top: 18%; }.patch-two { right: 6%; top: 49%; transform: rotate(13deg) scale(.72); }.patch-three { bottom: 11%; left: 31%; transform: rotate(3deg) scale(.88); }
-.weed { border-left: 2px solid #78855c; height: 27px; opacity: .58; position: absolute; transform: rotate(-8deg); width: 20px; }
-.weed::before, .weed::after { border-left: 2px solid #78855c; border-radius: 50%; content: ''; height: 21px; left: 5px; position: absolute; top: 8px; transform: rotate(34deg); }
-.weed::after { left: -7px; top: 11px; transform: rotate(-39deg); }
-.weed-one { left: 4%; top: 32%; }.weed-two { right: 4%; top: 20%; transform: rotate(11deg) scale(.8); }.weed-three { bottom: 26%; left: 9%; transform: rotate(-5deg) scale(.7); }.weed-four { bottom: 14%; right: 16%; transform: rotate(8deg) scale(.9); }
-.fallen-leaf { background: #756241; border-radius: 75% 10% 75% 10%; height: 5px; opacity: .56; position: absolute; transform: rotate(28deg); width: 12px; }
-.fallen-leaf::after { background: #544b35; content: ''; height: 1px; left: 5px; position: absolute; top: 2px; transform: rotate(35deg); width: 10px; }
-.leaf-one { left: 22%; top: 29%; }.leaf-two { right: 23%; top: 38%; transform: rotate(-18deg); }.leaf-three { bottom: 20%; left: 17%; transform: rotate(63deg); }.leaf-four { bottom: 12%; right: 29%; transform: rotate(8deg); }
-.ground-fog { background: radial-gradient(ellipse, #c8d0c31c 0, #aebbad0b 45%, transparent 72%); filter: blur(7px); height: 120px; pointer-events: none; position: absolute; width: 55%; z-index: 1; }
-.fog-one { animation: fog-drift 44s ease-in-out infinite alternate; left: -20%; top: 31%; }.fog-two { animation: fog-drift 57s ease-in-out infinite alternate-reverse; bottom: 17%; right: -20%; }
-.grounds-instruction { color: #d7d6b5; font: 11px var(--font-geist-mono), monospace; letter-spacing: .05em; margin: 0; padding: 38px 20px 0; position: relative; text-align: center; text-transform: uppercase; z-index: 3; }
-.grounds-instruction span { color: var(--gold); margin-right: 7px; }
-.cemetery-status { align-items: center; background: #192118d9; border: 1px solid #657258; color: #d7d6b5; display: flex; font: 11px var(--font-geist-mono), monospace; gap: 10px; justify-content: center; margin: 22px auto -36px; max-width: min(420px, calc(100% - 36px)); padding: 11px 15px; position: relative; text-align: center; text-transform: uppercase; z-index: 4; }
-.status-spinner { animation: status-spin 1s linear infinite; border: 2px solid #8b947b55; border-radius: 50%; border-top-color: var(--gold); height: 15px; width: 15px; }
-.cemetery-error { border-color: #a77964; color: #ead5c2; flex-wrap: wrap; }
-.cemetery-error button { background: transparent; border: 0; color: var(--gold); cursor: pointer; padding: 2px 4px; text-decoration: underline; text-underline-offset: 3px; text-transform: uppercase; }
+.path-navigation { align-items: center; bottom: 21px; display: flex; justify-content: space-between; left: 0; padding: 0 clamp(24px, 4vw, 62px); pointer-events: none; position: absolute; width: 100%; z-index: 12; }
+.path-navigation button { pointer-events: auto; }
+.path-back, .path-forward { background: transparent; border: 0; color: #eae6da; opacity: .74; padding: 8px 0; text-shadow: 0 2px 8px #000; }
+.path-back { font-family: Georgia, serif; font-size: 45px; line-height: .7; }
+.path-forward { font: 12px var(--font-geist-mono), monospace; letter-spacing: .04em; text-transform: uppercase; }
+.path-forward span { font-size: 19px; margin-left: 8px; }
+.path-navigation button:disabled { cursor: default; }
 
-.plot-grid { display: grid; gap: 55px clamp(30px, 8vw, 130px); grid-template-columns: repeat(3, minmax(170px, 230px)); justify-content: center; padding: 75px clamp(18px, 6vw, 90px) 100px; position: relative; z-index: 2; }
-.plot { align-items: center; display: flex; height: 205px; justify-content: center; position: relative; }
-.plot-dirt { background: #171d15; border-radius: 50%; bottom: 5px; box-shadow: 0 7px 0 #7c83564a; height: 38px; position: absolute; width: 185px; }
-.headstone { align-items: center; background: radial-gradient(ellipse at 13% 9%, #687a5d99 0 2%, transparent 14%), radial-gradient(ellipse at 87% 78%, #596a5080 0 2%, transparent 13%), linear-gradient(105deg, #92978a, #70776e); border: 0; box-shadow: inset -9px 0 0 #59615855, inset 2px 0 #bec2b333, 7px 9px 14px #0e150b70; cursor: pointer; display: flex; flex-direction: column; height: 178px; justify-content: flex-start; padding: 34px 15px 20px; position: relative; text-align: center; text-shadow: 0 1px #dbe0ce44; transition: .2s ease; width: 145px; z-index: 2; }
-.headstone::after { background: linear-gradient(122deg, transparent 0 46%, #3e493f 47% 49%, transparent 50%) 20% 15% / 24px 45px no-repeat, linear-gradient(58deg, transparent 0 47%, #3e493f 48% 50%, transparent 51%) 31% 34% / 21px 29px no-repeat, linear-gradient(0deg, #50604475, transparent 15%); content: ''; inset: 5px 6px 2px; opacity: .16; pointer-events: none; position: absolute; }
-.headstone > * { position: relative; z-index: 1; }
-.plot:nth-child(3n + 2) .headstone::after { background-position: 78% 20%, 66% 40%, 0 0; opacity: .32; transform: scaleX(-1); }
-.plot:nth-child(4n + 1) .headstone::after { opacity: .29; }
-.plot:nth-child(4n) .headstone { box-shadow: inset -7px 0 0 #59615855, inset 2px 0 #bec2b326, 6px 10px 15px #0e150b70; }
-.headstone:hover { filter: brightness(1.12); transform: translateY(-5px) rotate(-1deg); }
-.headstone.rounded { border-radius: 72px 68px 9px 7px; }
-.headstone.slab { border-radius: 4px; border-top: 12px solid #858a7e; }
-.headstone.peaked { clip-path: polygon(50% 0, 100% 25%, 100% 100%, 0 100%, 0 25%); padding-top: 44px; }
-.headstone.cross::before { background: #848a7e; content: ''; height: 38px; position: absolute; top: 16px; width: 90px; }
-.headstone.cross { border-radius: 45px 45px 4px 4px; }
-.headstone.tablet { border-radius: 34% 34% 7px 7px / 19% 19% 7px 7px; border-top: 6px double #666d63; transform: rotate(1.5deg); }
-.headstone.obelisk { clip-path: polygon(50% 0, 74% 20%, 82% 100%, 18% 100%, 26% 20%); padding: 47px 26px 15px; }
-.headstone.obelisk strong { font-size: 15px; }
-.rip { font: 10px var(--font-geist-mono), monospace; letter-spacing: .16em; margin-bottom: 17px; opacity: .75; }
-.headstone strong { color: #20251f; font-family: Georgia, serif; font-size: 17px; line-height: 1.05; }
-.headstone small { color: #353b34; font: 9px var(--font-geist-mono), monospace; line-height: 1.25; margin-top: 14px; }
-.empty-marker { align-items: center; background: #26322288; border: 1px dashed #8ca07b; border-radius: 20px; color: #c5c9ad; cursor: pointer; display: flex; flex-direction: column; font: 11px var(--font-geist-mono), monospace; gap: 9px; height: 145px; justify-content: center; text-transform: uppercase; transition: .2s; width: 175px; z-index: 2; }
-.empty-marker span { border: 1px solid #8ca07b; border-radius: 50%; display: grid; font-size: 22px; height: 36px; place-items: center; width: 36px; }
-.empty-marker:hover { background: #374630; transform: translateY(-4px); }
-.empty-marker:disabled { cursor: not-allowed; filter: saturate(.5); opacity: .48; }
-.empty-marker:disabled:hover { background: #26322288; transform: none; }
-.plot-grass { bottom: 20px; color: #6b8056; font-size: 34px; line-height: 1; opacity: .84; position: absolute; text-shadow: 4px -2px #33472a; z-index: 3; }
-.plot-grass-left { left: 12px; transform: rotate(-15deg); }.plot-grass-right { right: 13px; transform: rotate(18deg); }
-
-.tree { height: 365px; pointer-events: none; position: absolute; top: 125px; width: 270px; z-index: 1; }
-.tree-left { left: -72px; transform: rotate(-2deg); }.tree-right { right: -67px; transform: scaleX(-1) rotate(-3deg); }
-.tree b { background: linear-gradient(90deg, #101511, #1a2019 52%, #0e130f); border-radius: 47% 55% 19% 31% / 9% 15% 5% 8%; bottom: 0; height: 285px; left: 91px; position: absolute; transform: rotate(7deg); width: 64px; }
-.tree b::before, .tree b::after { background: #111712; border-radius: 999px; content: ''; height: 25px; position: absolute; transform-origin: right center; width: 165px; }
-.tree b::before { left: -117px; top: 67px; transform: rotate(23deg); }.tree b::after { right: -128px; top: 101px; transform: rotate(-31deg); }
-.tree i { background: #121914; border-radius: 999px; height: 13px; position: absolute; transform-origin: left center; width: 145px; }
-.tree i::after { background: #121914; border-radius: 999px; content: ''; height: 7px; position: absolute; right: 19px; top: -20px; transform: rotate(-43deg); transform-origin: right center; width: 74px; }
-.tree i:nth-child(1) { left: 13px; top: 68px; transform: rotate(-18deg); }.tree i:nth-child(2) { left: 104px; top: 38px; transform: rotate(29deg); width: 152px; }.tree i:nth-child(3) { left: 121px; top: 132px; transform: rotate(5deg); width: 129px; }
-
-.cemetery-footer { align-items: center; border-top: 1px solid #6d7b593d; color: #9ca487; display: flex; font: 11px var(--font-geist-mono), monospace; justify-content: space-between; margin: 0 clamp(20px, 7vw, 100px); padding: 28px 0 45px; position: relative; text-transform: uppercase; z-index: 3; }
-.cemetery-footer p { margin: 0; }.cemetery-footer a { color: #ced1b5; text-decoration: none; }
-
-/* Layered cemetery environment */
-.cemetery { background: radial-gradient(ellipse at 54% 18%, #3b473d4a 0, transparent 42%), linear-gradient(#0d1411 0, #172019 27%, #20291f 44%, #171f18 100%); isolation: isolate; min-height: 1680px; padding-top: 155px; }
-.cemetery::before { background: linear-gradient(90deg, #050a0875, transparent 22%, transparent 78%, #050a0875), radial-gradient(ellipse at 48% 37%, transparent 0 28%, #09100c4d 72%); height: 470px; }
-.moon { border-radius: 48% 52% 45% 55% / 53% 45% 55% 47%; box-shadow: 0 0 35px #d8d2b51f, 0 0 95px #aeb69c18; height: 92px; left: 14%; opacity: .64; top: 66px; transform: rotate(-7deg); width: 96px; }
-.moon::before { background: #73766832; border-radius: 50%; box-shadow: 31px 21px 0 4px #77796a20, -17px 35px 0 -3px #77796a2b; content: ''; height: 13px; left: 22px; position: absolute; top: 19px; width: 18px; }
-.moon::after { background: linear-gradient(90deg, transparent, #1c271fc9 21%, #222e26e8 72%, transparent); height: 28px; left: -30px; opacity: .86; top: 44px; transform: rotate(-4deg); width: 158px; }
-.cloud { opacity: .72; z-index: 1; }
-.cloud-one { top: 97px; }.cloud-two { top: 45px; }
-
-.far-cemetery { height: 105px; inset: 255px 0 auto; opacity: .56; pointer-events: none; position: absolute; z-index: 1; }
-.far-cemetery::before { background: linear-gradient(90deg, #0e1611, #182119 48%, #0e1611); bottom: 0; clip-path: polygon(0 74%, 8% 62%, 18% 68%, 26% 51%, 34% 68%, 43% 57%, 53% 70%, 62% 49%, 73% 65%, 84% 53%, 92% 69%, 100% 59%, 100% 100%, 0 100%); content: ''; height: 55px; position: absolute; width: 100%; }
-.far-cemetery span { background: #121a14; bottom: 21px; height: 44px; position: absolute; width: 24px; }
-.far-cemetery span::after { background: #0d140f; border-radius: 50%; bottom: -5px; content: ''; height: 8px; left: -8px; position: absolute; width: 40px; }
-.far-cemetery span:nth-child(1) { border-radius: 13px 13px 2px 2px; left: 6%; transform: rotate(-5deg); }
-.far-cemetery span:nth-child(2) { clip-path: polygon(50% 0, 100% 28%, 100% 100%, 0 100%, 0 28%); height: 37px; left: 19%; }
-.far-cemetery span:nth-child(3) { border-radius: 2px; height: 58px; left: 31%; transform: rotate(4deg); width: 17px; }
-.far-cemetery span:nth-child(4) { border-radius: 12px 12px 2px 2px; left: 43%; transform: rotate(-3deg); }
-.far-cemetery span:nth-child(5) { clip-path: polygon(50% 0, 78% 20%, 88% 100%, 12% 100%, 22% 20%); height: 65px; right: 37%; width: 30px; }
-.far-cemetery span:nth-child(6) { border-radius: 15px 15px 2px 2px; right: 20%; transform: rotate(6deg); }
-.far-cemetery span:nth-child(7) { clip-path: polygon(0 14%, 34% 14%, 43% 0, 58% 0, 66% 14%, 100% 14%, 100% 32%, 63% 32%, 63% 100%, 37% 100%, 37% 32%, 0 32%); height: 60px; right: 7%; width: 42px; }
-
-.tree { height: 500px; top: 25px; width: 390px; z-index: 3; }
-.tree-left { left: -132px; }.tree-right { right: -128px; }
-.tree::before, .tree::after { background: #0d130f; border-radius: 999px; content: ''; height: 18px; position: absolute; transform-origin: left center; width: 285px; }
-.tree::before { left: 122px; top: 78px; transform: rotate(12deg); }
-.tree::after { left: 139px; top: 135px; transform: rotate(-9deg); width: 240px; }
-.tree b { height: 390px; left: 128px; width: 82px; }
-.tree b::before { height: 29px; left: -143px; top: 82px; width: 210px; }
-.tree b::after { height: 27px; right: -165px; top: 126px; width: 205px; }
-.tree i:nth-child(1) { left: 26px; top: 83px; width: 205px; }
-.tree i:nth-child(2) { left: 152px; top: 51px; width: 220px; }
-.tree i:nth-child(3) { left: 159px; top: 166px; width: 190px; }
-
-.gate { height: 225px; max-width: 620px; width: min(78%, 620px); z-index: 5; }
-.gate::before, .gate::after { background: #263028; border: 1px solid #4e584c; bottom: -3px; content: ''; height: 49px; position: absolute; width: 65px; z-index: 3; }
-.gate::before { left: -12px; }.gate::after { right: -12px; }
-.gate-sign { background: linear-gradient(#171b17, #101411); border-color: #6f786b; box-shadow: inset 0 0 0 4px #151916, inset 0 0 0 5px #454d43, 0 8px 18px #0509056b; top: -24px; }
-.gate-post { background: repeating-linear-gradient(90deg, #343d35 0 9px, #19201b 9px 14px); height: 225px; width: 48px; }
-.gate-bars { border-color: #465148; height: 185px; left: 43px; right: 43px; }
-.gate-bars::after { background: repeating-linear-gradient(90deg, transparent 0 30px, #465148 30px 34px); }
-.crow { right: 86px; top: 39px; transform: scale(1.08); }
-.cemetery-lantern { left: -47px; top: 102px; }
-
-.grounds { background: radial-gradient(ellipse at 7% 15%, #4d5a3740 0 9%, transparent 10%), radial-gradient(ellipse at 84% 18%, #17251873 0 15%, transparent 16%), radial-gradient(ellipse at 19% 48%, #1b2a1b70 0 13%, transparent 14%), radial-gradient(ellipse at 74% 63%, #4e56383d 0 15%, transparent 16%), radial-gradient(ellipse at 39% 87%, #1422167d 0 16%, transparent 17%), linear-gradient(#2b3926 0, #23321f 34%, #1c2b1a 68%, #172318 100%); border-top: 5px solid #283629; isolation: isolate; min-height: 1370px; overflow: hidden; }
-.grounds::before { background: repeating-linear-gradient(102deg, transparent 0 83px, #a0a6780c 84px 86px), linear-gradient(92deg, transparent 0 7%, #0f1c1161 7.5%, transparent 14%, transparent 39%, #61704a18 45%, transparent 52%, transparent 81%, #0e1a1057 90%); opacity: .9; }
-.terrain-ridges { inset: 0; overflow: hidden; position: absolute; z-index: 0; }
-.terrain-ridge { background: #36452d; border-top: 1px solid #61704b26; border-radius: 50% 50% 0 0; height: 210px; position: absolute; width: 72%; }
-.terrain-ridge-one { left: -17%; top: 130px; transform: rotate(3deg); }
-.terrain-ridge-two { background: #263620; right: -19%; top: 430px; transform: rotate(-5deg); width: 79%; }
-.terrain-ridge-three { background: #1b2b1a; bottom: 90px; left: -12%; transform: rotate(2deg); width: 92%; }
-.path { background: radial-gradient(ellipse at 63% 12%, #b5aa8340 0 3%, transparent 4%), radial-gradient(ellipse at 34% 49%, #282b243f 0 5%, transparent 6%), radial-gradient(ellipse at 68% 78%, #a69b7130 0 4%, transparent 5%), linear-gradient(90deg, #46483a, #706b54 49%, #48493b); clip-path: polygon(42% 0, 56% 0, 60% 8%, 58% 17%, 64% 27%, 62% 38%, 68% 50%, 64% 61%, 73% 73%, 79% 86%, 86% 100%, 18% 100%, 25% 87%, 34% 73%, 31% 61%, 38% 50%, 35% 38%, 42% 27%, 39% 17%, 44% 8%); filter: saturate(.68); opacity: .46; z-index: 1; }
-
-.iron-fence { border-top-color: #182119; height: 112px; top: -82px; width: 39%; }
-.iron-fence::before, .iron-fence::after { opacity: .9; }
-.distant-stone { opacity: .86; top: -55px; }
-.distant-stone-one { left: 5%; }.distant-stone-two { left: 24%; }.distant-stone-three { right: 24%; }.distant-stone-four { right: 5%; }
-.edge-shrub { background: #142116; height: 64px; top: -51px; width: 132px; }
-
-.background-graves { inset: 0; pointer-events: none; position: absolute; z-index: 2; }
-.background-grave { --grave-lean: 0deg; background: linear-gradient(105deg, #536054, #354139); border: 1px solid #6570632e; border-radius: 24px 24px 3px 3px; box-shadow: inset -6px 0 #1722194d, 5px 8px 8px #09110842; height: 72px; opacity: .43; position: absolute; transform: rotate(var(--grave-lean)); width: 49px; }
-.background-grave::after { background: #172318; border-radius: 50%; bottom: -8px; box-shadow: 0 4px #4b56383b; content: ''; height: 14px; left: -12px; position: absolute; width: calc(100% + 24px); }
-.background-grave:nth-child(4n + 2) { border-radius: 2px; clip-path: polygon(50% 0, 100% 24%, 100% 100%, 0 100%, 0 24%); }
-.background-grave:nth-child(4n + 3) { border-radius: 2px; clip-path: polygon(0 13%, 34% 13%, 41% 0, 59% 0, 66% 13%, 100% 13%, 100% 31%, 64% 31%, 64% 100%, 36% 100%, 36% 31%, 0 31%); width: 61px; }
-.background-grave:nth-child(4n) { border-radius: 2px 18px 3px 3px; clip-path: polygon(0 14%, 31% 8%, 45% 0, 55% 16%, 100% 20%, 100% 100%, 0 100%); }
-.background-grave-one { --grave-lean: -7deg; left: 4%; top: 9%; }
-.background-grave-two { --grave-lean: 3deg; left: 19%; top: 5%; transform: rotate(var(--grave-lean)) scale(.76); }
-.background-grave-three { --grave-lean: -2deg; right: 23%; top: 8%; transform: rotate(var(--grave-lean)) scale(.82); }
-.background-grave-four { --grave-lean: 8deg; right: 4%; top: 12%; }
-.background-grave-five { --grave-lean: 5deg; height: 84px; left: 2%; top: 29%; }
-.background-grave-six { --grave-lean: -8deg; left: 27%; top: 27%; transform: rotate(var(--grave-lean)) scale(.82); }
-.background-grave-seven { --grave-lean: 4deg; right: 31%; top: 31%; transform: rotate(var(--grave-lean)) scale(.88); }
-.background-grave-eight { --grave-lean: -5deg; right: 1%; top: 34%; }
-.background-grave-nine { --grave-lean: -9deg; left: 5%; top: 50%; transform: rotate(var(--grave-lean)) scale(1.08); }
-.background-grave-ten { --grave-lean: 5deg; left: 24%; top: 54%; }
-.background-grave-eleven { --grave-lean: -4deg; right: 25%; top: 51%; transform: rotate(var(--grave-lean)) scale(.9); }
-.background-grave-twelve { --grave-lean: 8deg; right: 3%; top: 57%; transform: rotate(var(--grave-lean)) scale(1.12); }
-.background-grave-thirteen { --grave-lean: 4deg; bottom: 14%; left: 4%; transform: rotate(var(--grave-lean)) scale(1.16); }
-.background-grave-fourteen { --grave-lean: -8deg; bottom: 10%; right: 5%; transform: rotate(var(--grave-lean)) scale(1.2); }
-
-.ground-details { z-index: 3; }
-.ground-patch { background: #101e124f; border-color: #83916b16; height: 82px; width: 195px; }
-.weed { opacity: .72; }
-.ground-fog { opacity: .62; z-index: 3; }
-.fog-one { height: 135px; left: -28%; top: 13%; width: 68%; }
-.fog-two { bottom: auto; height: 155px; right: -26%; top: 43%; width: 72%; }
-.fog-three { animation: fog-drift 68s ease-in-out infinite alternate; background: radial-gradient(ellipse, #d0d6cb12 0, #bdc7bc08 46%, transparent 72%); bottom: 20%; height: 130px; left: -34%; width: 80%; }
-.fog-four { animation: fog-drift 82s ease-in-out infinite alternate-reverse; background: radial-gradient(ellipse, #d0d6cb14 0, #bdc7bc08 46%, transparent 72%); bottom: 4%; height: 105px; right: -30%; width: 78%; }
-
-.grounds-instruction { padding-top: 33px; z-index: 7; }
-.plot-grid { align-items: end; column-gap: clamp(6px, 2.4vw, 34px); grid-template-columns: repeat(6, minmax(64px, 1fr)); margin: 0 auto; max-width: 1330px; padding: 145px clamp(24px, 5vw, 78px) 185px; row-gap: 28px; z-index: 5; }
-.plot { --plot-scale: 1; --plot-x: 0px; --plot-y: 0px; --stone-lean: 0deg; --stone-sink: 0px; grid-column: span 2; height: 232px; transform: translate(var(--plot-x), var(--plot-y)) scale(var(--plot-scale)); transform-origin: 50% 100%; z-index: 2; }
-.plot::before { background: radial-gradient(ellipse, #101b11b3 0 34%, #3e4c2d7a 36% 48%, transparent 68%); bottom: -4px; content: ''; height: 72px; position: absolute; transform: rotate(-2deg); width: 225px; z-index: 0; }
-.plot::after { background: #74765d; border-radius: 45% 55% 48% 52%; bottom: 23px; box-shadow: 22px 8px 0 -3px #3e4938, -28px 5px 0 -2px #545c46; content: ''; height: 8px; opacity: .48; position: absolute; right: 18px; transform: rotate(17deg); width: 13px; z-index: 1; }
-.plot[data-row="1"] { --plot-scale: .84; filter: brightness(.8) saturate(.82); }
-.plot[data-row="2"] { --plot-scale: .9; filter: brightness(.87) saturate(.88); }
-.plot[data-row="3"] { --plot-scale: .97; filter: brightness(.94); }
-.plot[data-row="4"] { --plot-scale: 1.03; }
-.plot:nth-child(1) { --plot-x: -29px; --plot-y: 8px; --stone-lean: -3deg; --stone-sink: 7px; }
-.plot:nth-child(2) { --plot-x: 31px; --plot-y: 34px; --stone-lean: 2deg; }
-.plot:nth-child(3) { --plot-x: -14px; --plot-y: 3px; --stone-lean: -1deg; --stone-sink: 5px; }
-.plot:nth-child(4) { --plot-x: 39px; --plot-y: 20px; --stone-lean: 4deg; }
-.plot:nth-child(5) { --plot-x: -25px; --plot-y: -8px; --stone-lean: -2deg; --stone-sink: 9px; }
-.plot:nth-child(6) { --plot-x: 21px; --plot-y: 37px; --stone-lean: 1deg; }
-.plot:nth-child(7) { --plot-x: -38px; --plot-y: 19px; --stone-lean: -4deg; --stone-sink: 8px; }
-.plot:nth-child(8) { --plot-x: 27px; --plot-y: -10px; --stone-lean: 2deg; }
-.plot:nth-child(9) { --plot-x: -11px; --plot-y: 30px; --stone-lean: -1deg; --stone-sink: 6px; }
-.plot:nth-child(10) { --plot-x: 20px; --plot-y: 9px; --stone-lean: 3deg; }
-.plot:nth-child(11) { --plot-x: -31px; --plot-y: 40px; --stone-lean: -2deg; --stone-sink: 8px; }
-.plot:nth-child(12) { --plot-x: 28px; --plot-y: 1px; --stone-lean: 1deg; }
-
-.plot-dirt { background: radial-gradient(ellipse at 50% 43%, #11160f 0 36%, #3b3d2c 42% 57%, transparent 64%); border-radius: 49% 43% 52% 45%; bottom: 4px; box-shadow: none; height: 56px; transform: rotate(-2deg); width: 215px; }
-.plot:nth-child(even) .plot-dirt { transform: rotate(3deg) scaleX(.93); }
-.plot .headstone { background: radial-gradient(ellipse at 14% 8%, #596b4d8c 0 3%, transparent 14%), radial-gradient(ellipse at 82% 72%, #414c4099 0 3%, transparent 17%), linear-gradient(106deg, #777e73, #4e5851); border: 1px solid #9da29426; box-shadow: inset -10px 0 #303a3452, inset 2px 0 #bec2b31f, 8px 11px 16px #0710088c; filter: saturate(.76); transform: translateY(var(--stone-sink)) rotate(var(--stone-lean)); transform-origin: 50% 100%; }
-.plot .headstone:hover { filter: brightness(1.15) saturate(.85); transform: translateY(calc(var(--stone-sink) - 6px)) rotate(var(--stone-lean)); }
-.plot:nth-child(3n + 1) .headstone { background: radial-gradient(ellipse at 12% 9%, #61764e 0 5%, transparent 19%), linear-gradient(11deg, #46583e8a 0 12%, transparent 20%), linear-gradient(105deg, #7f8678, #505a51); }
-.plot:nth-child(3n + 2) .headstone { background: radial-gradient(ellipse at 76% 32%, #343d38a8 0 4%, transparent 18%), linear-gradient(99deg, #70786f, #48514b); box-shadow: inset -12px 0 #2c373152, inset 3px 0 #c2c5b524, 8px 12px 17px #0710088c; }
-.plot:nth-child(3n) .headstone { background: radial-gradient(ellipse at 22% 75%, #60704d 0 4%, transparent 18%), linear-gradient(112deg, #858a7c, #4d5750); }
-.plot .headstone::after { background: linear-gradient(126deg, transparent 0 46%, #26322d 47% 49%, transparent 50%) 18% 13% / 31px 55px no-repeat, linear-gradient(61deg, transparent 0 47%, #26322d 48% 50%, transparent 51%) 32% 36% / 25px 34px no-repeat, radial-gradient(ellipse at 78% 94%, #536447 0 6%, transparent 18%), linear-gradient(0deg, #3f533d94, transparent 18%); inset: 4px 5px 0; opacity: .27; }
-.plot:nth-child(2n) .headstone::after { background-position: 83% 18%, 70% 39%, 0 0, 0 0; opacity: .42; transform: scaleX(-1); }
-.plot:nth-child(4n + 1) .headstone::after { opacity: .52; }
-.plot-grass { bottom: 25px; color: #526942; font-size: 41px; opacity: .96; text-shadow: 5px -3px #23331f; }
-.plot-grass-left { left: 5px; }.plot-grass-right { right: 3px; }
-
-.empty-marker { background: radial-gradient(ellipse at 43% 54%, #12140f 0 23%, transparent 25%), radial-gradient(ellipse at 69% 31%, #28271c 0 12%, transparent 14%), linear-gradient(157deg, #454431 0, #292a20 46%, #161b14 100%); border: 0; border-radius: 0; box-shadow: inset 0 -9px #10150f8c, 0 8px 10px #09100873; clip-path: polygon(7% 17%, 38% 6%, 67% 12%, 95% 4%, 100% 78%, 72% 91%, 43% 85%, 11% 100%, 0 39%); color: #c2c5a8; flex-direction: row; gap: 9px; height: 98px; padding: 35px 34px 14px 24px; position: relative; transform: rotateX(7deg) rotate(-1deg); width: 205px; }
-.empty-marker::before { background: repeating-linear-gradient(90deg, #686a52 0 12px, #343b2e 12px 15px, #525741 15px 25px); clip-path: polygon(0 36%, 8% 0, 18% 44%, 30% 12%, 43% 52%, 56% 7%, 70% 48%, 83% 15%, 100% 39%, 100% 100%, 0 100%); content: ''; height: 11px; left: 12px; opacity: .66; pointer-events: none; position: absolute; right: 11px; top: 5px; }
-.empty-marker::after { background: linear-gradient(105deg, #767b6e, #4b554d); border-radius: 10px 10px 2px 2px; box-shadow: 3px 4px 7px #080d0873; content: ''; height: 34px; position: absolute; right: 16px; top: -14px; transform: rotate(5deg); width: 24px; }
-.empty-marker span { background: transparent; border-color: #778269; border-radius: 50%; font-size: 17px; height: 27px; width: 27px; }
-.empty-marker:hover { background: radial-gradient(ellipse at 43% 54%, #171a13 0 23%, transparent 25%), radial-gradient(ellipse at 69% 31%, #353323 0 12%, transparent 14%), linear-gradient(157deg, #56543a 0, #343528 46%, #1c2419 100%); transform: rotateX(7deg) translateY(-3px); }
-.empty-marker:disabled:hover { background: radial-gradient(ellipse at 43% 54%, #12140f 0 23%, transparent 25%), radial-gradient(ellipse at 69% 31%, #28271c 0 12%, transparent 14%), linear-gradient(157deg, #454431 0, #292a20 46%, #161b14 100%); transform: rotateX(7deg) rotate(-1deg); }
-
-.cemetery-foreground { inset: auto 0 0; height: 145px; overflow: hidden; pointer-events: none; position: absolute; z-index: 5; }
-.foreground-grass { background: repeating-linear-gradient(77deg, transparent 0 8px, #0d190f 9px 13px, transparent 14px 20px); bottom: -10px; height: 105px; position: absolute; width: 38%; }
-.foreground-grass::before { background: repeating-linear-gradient(103deg, transparent 0 13px, #122015 14px 18px, transparent 19px 25px); content: ''; inset: 22px 0 0; position: absolute; }
-.foreground-grass-left { left: -2%; transform: skewX(-9deg); }.foreground-grass-right { right: -2%; transform: scaleX(-1) skewX(-9deg); }
-.foreground-stone { background: linear-gradient(107deg, #39443d, #222d27); border-radius: 50% 44% 8px 8px; bottom: -18px; box-shadow: inset -8px 0 #17201b, 8px 10px 17px #071008; height: 92px; opacity: .9; position: absolute; width: 70px; }
-.foreground-stone-one { left: 7%; transform: rotate(-8deg); }.foreground-stone-two { right: 9%; transform: rotate(11deg) scale(.78); }
-.foreground-branch { border-top: 13px solid #0b130d; border-radius: 50%; bottom: 42px; height: 60px; position: absolute; right: -20px; transform: rotate(-7deg); width: 250px; }
-.foreground-branch::before, .foreground-branch::after { background: #0b130d; content: ''; height: 8px; position: absolute; right: 65px; top: -24px; transform: rotate(-37deg); width: 96px; }
-.foreground-branch::after { right: 130px; top: -5px; transform: rotate(28deg); width: 78px; }
-.cemetery-footer { z-index: 7; }
-
-/* Dialogs */
+/* The established burial dialog remains unchanged functionally. */
 .modal-backdrop { align-items: stretch; background: #070a08d9; display: flex; inset: 0; justify-content: flex-end; overflow: auto; position: fixed; z-index: 30; }
-.detail-panel { animation: slide-in .28s ease-out; background: #171d18; border-left: 1px solid #626d5d; box-shadow: -30px 0 80px #0006; min-height: 100%; overflow-y: auto; padding: 68px clamp(28px, 5vw, 62px) 45px; position: relative; width: min(520px, 100%); }
 .close-button { align-items: center; background: transparent; border: 1px solid #566052; border-radius: 50%; cursor: pointer; display: flex; font-size: 27px; height: 40px; justify-content: center; line-height: 1; position: absolute; right: 24px; top: 22px; transition: .2s; width: 40px; z-index: 2; }
 .close-button:hover { background: var(--ink); color: #171d18; transform: rotate(4deg); }
-.detail-stone-symbol { align-items: flex-end; background: #8e9486; color: #343a33; display: flex; font: 10px var(--font-geist-mono), monospace; height: 100px; justify-content: center; margin-bottom: 35px; padding-bottom: 28px; width: 74px; }
-.detail-stone-symbol.rounded { border-radius: 40px 40px 3px 3px; }
-.detail-stone-symbol.peaked { clip-path: polygon(50% 0, 100% 25%, 100% 100%, 0 100%, 0 25%); }
-.detail-stone-symbol.slab { border-top: 9px solid #697068; }
-.detail-stone-symbol.cross { border-radius: 25px 25px 3px 3px; box-shadow: -20px 25px 0 -14px #8e9486, 20px 25px 0 -14px #8e9486; }
-.detail-stone-symbol.tablet { border-radius: 26px 26px 3px 3px / 15px 15px 3px 3px; transform: rotate(2deg); }
-.detail-stone-symbol.obelisk { clip-path: polygon(50% 0, 72% 20%, 84% 100%, 16% 100%, 28% 20%); }
 .panel-kicker { color: var(--gold); font: 11px var(--font-geist-mono), monospace; letter-spacing: .16em; margin: 0 0 10px; text-transform: uppercase; }
-.detail-panel h2, .burial-heading h2 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(38px, 6vw, 58px); font-weight: 400; letter-spacing: -.04em; line-height: .95; margin: 0; }
-.death-certificate { border-bottom: 1px solid #566052; color: #a9ac99; font: 12px var(--font-geist-mono), monospace; margin: 22px 0 0; padding-bottom: 26px; text-transform: uppercase; }
-.death-certificate strong { color: #e2dbc3; font-weight: 500; }
-.grave-facts { margin: 0; }
-.grave-facts div { border-bottom: 1px solid #465044; padding: 22px 0; }
-.grave-facts dt { color: #7f8a78; font: 10px var(--font-geist-mono), monospace; letter-spacing: .13em; margin-bottom: 9px; text-transform: uppercase; }
-.grave-facts dd { color: #d4d1bc; font-size: 15px; line-height: 1.65; margin: 0; }
-.grave-facts a { color: #e4bd76; text-underline-offset: 4px; }
-.panel-epitaph { color: #9ea28e; font-family: Georgia, serif; font-size: 18px; font-style: italic; line-height: 1.55; margin: 32px auto 0; text-align: center; }
-
 .burial-backdrop { align-items: flex-start; justify-content: center; padding: 32px 18px; }
 .burial-panel { animation: rise-in .3s ease-out; background: #171d18; border: 1px solid #66705f; box-shadow: 0 30px 100px #0009; margin: auto; max-width: 900px; padding: clamp(28px, 5vw, 56px); position: relative; width: 100%; }
-.burial-heading { border-bottom: 1px solid #485144; margin-bottom: 30px; padding-right: 40px; padding-bottom: 28px; }
-.burial-heading h2 { font-size: clamp(38px, 6vw, 56px); }
+.burial-heading { border-bottom: 1px solid #485144; margin-bottom: 30px; padding-bottom: 28px; padding-right: 40px; }
+.burial-heading h2 { font-family: Georgia, 'Times New Roman', serif; font-size: clamp(38px, 6vw, 56px); font-weight: 400; letter-spacing: -.04em; line-height: .95; margin: 0; }
 .burial-heading > p:last-child { color: #9fa38e; margin: 13px 0 0; }
 .burial-panel form { display: grid; gap: 20px; }
 .burial-panel label { display: block; position: relative; }
@@ -357,11 +166,15 @@ button { color: inherit; }
 .design-options > button.selected { background: #252f25; border-color: #d6ad67; box-shadow: inset 0 0 0 1px #d6ad67; }
 .design-options > button:disabled { cursor: wait; opacity: .65; transform: none; }
 .design-options > button > span:last-child { color: #afb19c; font: 9px var(--font-geist-mono), monospace; text-transform: uppercase; }
-.headstone.design-preview { box-shadow: inset -4px 0 #59615855; cursor: default; height: 76px; min-height: 76px; padding: 0; pointer-events: none; width: 58px; }
-.headstone.design-preview:hover { filter: none; transform: none; }
-.headstone.design-preview.cross::before { height: 18px; top: 12px; width: 72px; }
-.headstone.design-preview.obelisk { padding: 0; }
-.preview-rip { align-self: center; color: #333a32; font: 7px var(--font-geist-mono), monospace; margin-top: 38px; }
+.headstone.design-preview { align-items: center; background: linear-gradient(105deg, #929997, #626b69); border: 1px solid #abb2ae; box-shadow: inset -4px 0 #434c4a70; color: #303836; display: flex; height: 76px; justify-content: center; min-height: 76px; padding: 0; pointer-events: none; position: relative; width: 58px; }
+.headstone.design-preview.rounded { border-radius: 30px 30px 3px 3px; }
+.headstone.design-preview.peaked { clip-path: polygon(50% 0, 100% 25%, 100% 100%, 0 100%, 0 25%); }
+.headstone.design-preview.slab { border-top: 7px solid #747d7a; }
+.headstone.design-preview.cross::before { background: #818a87; content: ''; height: 18px; position: absolute; top: 12px; width: 72px; }
+.headstone.design-preview.tablet { border-radius: 35% 35% 4px 4px / 20% 20% 4px 4px; }
+.headstone.design-preview.obelisk { clip-path: polygon(50% 0, 74% 20%, 82% 100%, 18% 100%, 26% 20%); }
+.preview-rip { color: #333a38; font: 7px var(--font-geist-mono), monospace; margin-top: 38px; position: relative; z-index: 1; }
+.stone-weathering { height: 100%; inset: 0; pointer-events: none; position: absolute; width: 100%; }
 .form-actions { align-items: center; border-top: 1px solid #485144; display: flex; justify-content: space-between; margin-top: 7px; padding-top: 24px; }
 .secondary-button, .bury-button { border-radius: 999px; cursor: pointer; padding: 12px 18px; transition: .2s; }
 .secondary-button { background: transparent; border: 1px solid transparent; color: #979b88; }
@@ -371,95 +184,38 @@ button { color: inherit; }
 .bury-button:disabled, .secondary-button:disabled { cursor: wait; opacity: .6; transform: none; }
 .form-error { background: #3d211c; border: 1px solid #9a6555; color: #f0d3c6; font-size: 13px; line-height: 1.5; margin: 0; padding: 11px 13px; }
 
-@keyframes slide-in { from { opacity: 0; transform: translateX(45px); } }
+@keyframes mist-drift { from { transform: translateX(-4%) scaleX(.9); } to { transform: translateX(48%) scaleX(1.12); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(20px); } }
-@keyframes drift { 50% { transform: translateX(90px); } }
-@keyframes fog-drift { from { transform: translateX(-3%) scaleX(.92); } to { transform: translateX(42%) scaleX(1.08); } }
-@keyframes crow-idle { 0%, 42%, 100% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-1px) rotate(-1deg); } 48% { transform: translateY(0) rotate(0); } }
-@keyframes crow-look { 0%, 72%, 100% { transform: rotate(0); } 74%, 83% { transform: rotate(-9deg); } 85%, 90% { transform: rotate(4deg); } }
-@keyframes crow-blink { 0%, 46%, 49%, 100% { opacity: 1; transform: scaleY(1); } 47%, 48% { opacity: .5; transform: scaleY(.1); } }
 @keyframes status-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 760px) {
-  .visitor-note { display: none; }
-  .masthead { justify-content: center; }
-  .hero { min-height: 700px; }
-  .hero h1 { font-size: clamp(45px, 14vw, 66px); }
-  .cemetery { padding-top: 150px; }
-  .gate { width: 88%; }
-  .crow { right: 46px; top: 34px; }
-  .cemetery-lantern { display: none; }
-  .tree { opacity: .65; transform: scale(.7); }.tree-right { transform: scale(-.7, .7); }
-  .iron-fence { width: 31%; }
-  .distant-stone-two, .distant-stone-three { opacity: .48; }
-  .ground-fog { width: 80%; }
-  .plot-grid { gap: 45px 15px; grid-template-columns: repeat(2, minmax(140px, 1fr)); padding: 90px 12px; }
-  .plot { height: 190px; }
-  .headstone { width: 128px; }
-  .empty-marker { width: 140px; }
-  .plot-dirt { width: 145px; }
-  .grounds-instruction { line-height: 1.6; }
-  .cemetery-footer { align-items: flex-start; flex-direction: column; gap: 14px; }
+  .site-shell, .immersive-site, .cemetery { min-height: 680px; }
+  .scene-header { padding: 20px 18px; }
+  .scene-brand { font-size: clamp(25px, 8vw, 34px); }
+  .scene-menu { height: 36px; width: 36px; }
+  .scene-top-mask { height: 102px; }
+  .hotspot-label { font-size: 8px; }
+  .hotspot-marker { height: 20px; width: 20px; }
+  .grave-mist-details { left: 50%; max-height: 55%; padding: 46px 34px 42px; top: 22%; transform-origin: center top; translate: -50% 0; width: min(88vw, 480px); }
+  .mist-close { right: 12%; top: 12%; }
+  .grave-mist-details h2 { font-size: clamp(26px, 8vw, 38px); }
+  .grave-detail-line, .grave-excerpt, .full-story p { font-size: 13px; }
+  .path-navigation { bottom: 14px; padding: 0 20px; }
+  .path-forward { font-size: 9px; }
+  .burial-backdrop { padding: 0; }
+  .burial-panel { border-left: 0; border-right: 0; padding: 45px 20px 25px; }
   .form-grid { grid-template-columns: 1fr; }
-  .death-fields { gap: 20px; }
   .design-options { grid-template-columns: repeat(3, 1fr); }
   .design-options > button { height: 116px; }
   .form-actions { align-items: stretch; flex-direction: column-reverse; gap: 8px; }
   .form-actions button { width: 100%; }
-  .burial-panel { padding: 45px 20px 25px; }
-  .burial-backdrop { padding: 0; }
-  .burial-panel { border-left: 0; border-right: 0; }
 }
 
-@media (max-width: 390px) { .plot-grid { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
-
-@media (max-width: 760px) {
-  .cemetery { min-height: 1740px; padding-top: 148px; }
-  .moon { left: 8%; top: 60px; }
-  .far-cemetery { inset-block-start: 258px; }
-  .far-cemetery span:nth-child(2), .far-cemetery span:nth-child(5), .far-cemetery span:nth-child(6) { display: none; }
-  .gate { height: 205px; width: 91%; }
-  .gate::before, .gate::after { height: 38px; width: 48px; }
-  .gate-sign { letter-spacing: .13em; padding-inline: 18px; }
-  .crow { right: 53px; top: 41px; }
-  .tree { height: 465px; opacity: .78; top: 47px; width: 380px; }
-  .tree-left { left: -235px; transform: scale(.76) rotate(-2deg); }
-  .tree-right { right: -232px; transform: scale(-.76, .76) rotate(-3deg); }
-  .grounds { min-height: 1390px; }
-  .iron-fence { width: 34%; }
-  .background-grave:nth-child(2n), .background-grave-eleven, .background-grave-thirteen { display: none; }
-  .plot-grid { column-gap: 9px; grid-template-columns: repeat(2, minmax(138px, 1fr)); max-width: 560px; padding: 125px 10px 175px; row-gap: 41px; }
-  .plot { --plot-scale: 1; grid-column: auto; height: 218px; }
-  .plot[data-row] { filter: none; }
-  .plot:nth-child(1) { --plot-x: -7px; --plot-y: 5px; }
-  .plot:nth-child(2) { --plot-x: 8px; --plot-y: 24px; }
-  .plot:nth-child(3) { --plot-x: 7px; --plot-y: 13px; }
-  .plot:nth-child(4) { --plot-x: -8px; --plot-y: -3px; }
-  .plot:nth-child(5) { --plot-x: -4px; --plot-y: 17px; }
-  .plot:nth-child(6) { --plot-x: 6px; --plot-y: 4px; }
-  .plot:nth-child(7) { --plot-x: 8px; --plot-y: 21px; }
-  .plot:nth-child(8) { --plot-x: -8px; --plot-y: 0px; }
-  .plot:nth-child(9) { --plot-x: -4px; --plot-y: 14px; }
-  .plot:nth-child(10) { --plot-x: 7px; --plot-y: 27px; }
-  .plot:nth-child(11) { --plot-x: 6px; --plot-y: 1px; }
-  .plot:nth-child(12) { --plot-x: -7px; --plot-y: 18px; }
-  .plot::before { width: 185px; }
-  .plot .headstone { width: 126px; }
-  .empty-marker { width: 157px; }
-  .empty-marker::after { right: 11px; }
-  .plot-dirt { width: 174px; }
-  .fog-one, .fog-two, .fog-three, .fog-four { opacity: .4; width: 95%; }
-  .cemetery-foreground { height: 112px; }
-  .foreground-grass { width: 48%; }
+@media (hover: none) {
+  .grave-hotspot.occupied .hotspot-marker { opacity: .18; }
+  .grave-hotspot.available .hotspot-marker { opacity: .38; }
 }
 
-@media (max-width: 390px) {
-  .cemetery { min-height: 2840px; }
-  .grounds { min-height: 2500px; }
-  .plot-grid { grid-template-columns: 1fr; max-width: 330px; padding-inline: 18px; row-gap: 30px; }
-  .plot { --plot-scale: 1; --plot-x: 0px; height: 222px; }
-  .plot:nth-child(odd) { --plot-x: -14px; }
-  .plot:nth-child(even) { --plot-x: 15px; }
-  .background-grave-nine, .background-grave-fourteen { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
