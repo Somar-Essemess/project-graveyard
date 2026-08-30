@@ -14,6 +14,12 @@ export const PLOTS: PlotPosition[] = [
   { id: 'old-yard-10', zone: 'old-yard', row: 4, column: 1 },
   { id: 'old-yard-11', zone: 'old-yard', row: 4, column: 2 },
   { id: 'old-yard-12', zone: 'old-yard', row: 4, column: 3 },
+  { id: 'old-yard-13', zone: 'old-yard', row: 5, column: 1 },
+  { id: 'old-yard-14', zone: 'old-yard', row: 5, column: 2 },
+  { id: 'old-yard-15', zone: 'old-yard', row: 5, column: 3 },
+  { id: 'old-yard-16', zone: 'old-yard', row: 6, column: 1 },
+  { id: 'old-yard-17', zone: 'old-yard', row: 6, column: 2 },
+  { id: 'old-yard-18', zone: 'old-yard', row: 6, column: 3 },
 ];
 
 export const CAUSES = [

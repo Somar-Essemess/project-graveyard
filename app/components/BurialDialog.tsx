@@ -2,13 +2,13 @@
 
 import { type FormEvent, useEffect, useState } from 'react';
 import { CAUSES, DESIGNS, validateBurialForm } from '../data';
-import type { BurialFormData, GraveDesign } from '../types';
+import type { BurialFormData, Grave, GraveDesign } from '../types';
 import { Gravestone } from './Gravestone';
 
 interface BurialDialogProps {
   plotId: string;
   onClose: () => void;
-  onBury: (form: BurialFormData) => Promise<void>;
+  onBury: (form: BurialFormData) => Promise<Grave>;
 }
 
 const EMPTY_FORM: BurialFormData = {
@@ -26,6 +26,11 @@ export function BurialDialog({ plotId, onClose, onBury }: BurialDialogProps) {
   const [form, setForm] = useState(EMPTY_FORM);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [buriedGrave, setBuriedGrave] = useState<Grave | null>(null);
+  const [certificateEmail, setCertificateEmail] = useState('');
+  const [certificateStatus, setCertificateStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  const [certificateError, setCertificateError] = useState<string | null>(null);
+  const [website, setWebsite] = useState('');
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
@@ -52,11 +57,32 @@ export function BurialDialog({ plotId, onClose, onBury }: BurialDialogProps) {
     setSubmitError(null);
     setIsSubmitting(true);
     try {
-      await onBury(form);
+      setBuriedGrave(await onBury(form));
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'The project could not be buried. Please try again.');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleCertificateSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!buriedGrave || certificateStatus === 'sending') return;
+
+    setCertificateError(null);
+    setCertificateStatus('sending');
+    try {
+      const response = await fetch('/api/burial-certificate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: certificateEmail, graveId: buriedGrave.id, website }),
+      });
+      const result = await response.json().catch(() => null) as { error?: string } | null;
+      if (!response.ok) throw new Error(result?.error || 'The certificate could not be sent. Please try again.');
+      setCertificateStatus('sent');
+    } catch (error) {
+      setCertificateStatus('idle');
+      setCertificateError(error instanceof Error ? error.message : 'The certificate could not be sent. Please try again.');
     }
   };
 
@@ -66,11 +92,48 @@ export function BurialDialog({ plotId, onClose, onBury }: BurialDialogProps) {
         <button className="close-button" type="button" onClick={onClose} aria-label="Close burial form">×</button>
         <div className="burial-heading">
           <p className="panel-kicker">Plot {plotId.replace('old-yard-', '#')}</p>
-          <h2 id="burial-title">Bury a project</h2>
-          <p>Give that abandoned idea the send-off it deserves.</p>
+          <h2 id="burial-title">{buriedGrave ? 'Officially buried' : 'Bury a project'}</h2>
+          <p>{buriedGrave ? `${buriedGrave.projectName} now rests in The Deprecated Gardens.` : 'Give that abandoned idea the send-off it deserves.'}</p>
         </div>
 
-        <form onSubmit={handleSubmit} aria-busy={isSubmitting}>
+        {buriedGrave ? (
+          <div className="certificate-offer">
+            <div className="certificate-seal" aria-hidden="true">♜<span>REST IN CODE</span></div>
+            <p className="certificate-intro">The burial is complete. If you wish, a certificate may follow you home. Your email address is used only for this delivery.</p>
+            {certificateStatus === 'sent' ? (
+              <div className="certificate-success" role="status">
+                <p>Your burial certificate has been sent.</p>
+                <small>Can’t find it? Check your spam or junk folder — even the dead get lost sometimes.</small>
+              </div>
+            ) : (
+              <form onSubmit={handleCertificateSubmit} aria-busy={certificateStatus === 'sending'}>
+                <label>
+                  <span>Email address</span>
+                  <input
+                    autoFocus
+                    required
+                    type="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    maxLength={254}
+                    disabled={certificateStatus === 'sending'}
+                    value={certificateEmail}
+                    onChange={(event) => setCertificateEmail(event.target.value)}
+                    placeholder="mourner@example.com"
+                  />
+                </label>
+                <input className="certificate-honeypot" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(event) => setWebsite(event.target.value)} />
+                {certificateError && <p className="form-error" role="alert">{certificateError}</p>}
+                <button className="bury-button" disabled={certificateStatus === 'sending'} type="submit">
+                  {certificateStatus === 'sending' ? 'Preparing certificate…' : 'Email me my burial certificate'}
+                </button>
+              </form>
+            )}
+            <button className="secondary-button certificate-close" type="button" onClick={onClose}>
+              {certificateStatus === 'sent' ? 'Return to the cemetery' : 'No certificate, thanks'}
+            </button>
+          </div>
+        ) : <form onSubmit={handleSubmit} aria-busy={isSubmitting}>
           <div className="form-grid">
             <label>
               <span>Project name</span>
@@ -178,7 +241,7 @@ export function BurialDialog({ plotId, onClose, onBury }: BurialDialogProps) {
               {isSubmitting ? 'Claiming plot…' : 'Lay project to rest'} <span aria-hidden="true">⚰</span>
             </button>
           </div>
-        </form>
+        </form>}
       </section>
     </div>
   );

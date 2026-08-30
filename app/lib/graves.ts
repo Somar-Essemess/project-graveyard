@@ -1,6 +1,6 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import { CAUSES, DESIGNS, PLOT_IDS, validateBurialForm } from '../data';
-import type { BurialFormData, Grave, GraveDesign } from '../types';
+import type { BurialFormData, Grave } from '../types';
 import { getSupabaseClient } from './supabase';
 
 interface GraveRow {
@@ -32,6 +32,7 @@ function isUniquePlotError(error: PostgrestError) {
 
 function mapGrave(row: GraveRow): Grave {
   const customCause = row.custom_cause?.trim() || null;
+  const design = DESIGNS.find((candidate) => candidate.id === row.headstone_type)?.id ?? 'rounded';
   return {
     id: row.id,
     plotId: row.plot_id,
@@ -42,7 +43,7 @@ function mapGrave(row: GraveRow): Grave {
     cause: row.cause_of_death === 'Other' && customCause ? customCause : row.cause_of_death,
     customCause,
     burialDate: row.buried_at,
-    design: row.headstone_type as GraveDesign,
+    design,
   };
 }
 

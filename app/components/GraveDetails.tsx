@@ -2,11 +2,12 @@
 
 import { useEffect, useState, type CSSProperties, type MouseEvent } from 'react';
 import type { Grave } from '../types';
-import type { CemeteryHotspot } from './CemeteryScenery';
+import type { CemeteryPlot } from '../cemetery-config';
 
 interface GraveDetailsProps {
   grave: Grave;
-  hotspot: CemeteryHotspot;
+  hotspot: CemeteryPlot;
+  locationLabel: string;
   onClose: () => void;
 }
 
@@ -40,7 +41,7 @@ function storyExcerpt(story: string) {
   return `${story.slice(0, 147).trimEnd()}…`;
 }
 
-export function GraveDetails({ grave, hotspot, onClose }: GraveDetailsProps) {
+export function GraveDetails({ grave, hotspot, locationLabel, onClose }: GraveDetailsProps) {
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
@@ -59,7 +60,7 @@ export function GraveDetails({ grave, hotspot, onClose }: GraveDetailsProps) {
   return (
     <article className={`grave-mist-details${expanded ? ' expanded' : ''}`} style={style} onClick={stopSceneClose} aria-live="polite" aria-labelledby="grave-title">
       <button className="mist-close" type="button" onClick={onClose} aria-label="Close grave details">×</button>
-      <p className="grave-detail-label">Project</p>
+      <p className="grave-detail-label">{locationLabel}</p>
       <h2 id="grave-title">{grave.projectName}</h2>
       <p className="grave-detail-line"><strong>Cause of death:</strong> {grave.cause}</p>
       <p className="grave-excerpt"><strong>Short excerpt:</strong> {storyExcerpt(grave.story)}</p>

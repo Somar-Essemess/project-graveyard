@@ -1,0 +1,240 @@
+.shell {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  color: #e5e7df;
+  background: #030608;
+  isolation: isolate;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.hud {
+  position: absolute;
+  z-index: 5;
+  top: 1rem;
+  left: 1rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  width: auto;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgb(171 181 164 / 14%);
+  border-radius: 0.2rem;
+  background: rgb(5 10 12 / 48%);
+  box-shadow: 0 0.65rem 2rem rgb(0 0 0 / 18%);
+  backdrop-filter: blur(5px);
+  pointer-events: none;
+}
+
+.hud h1 {
+  margin: 0;
+  color: #ecebe4;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1rem, 1.7vw, 1.28rem);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.controls {
+  position: absolute;
+  z-index: 5;
+  right: 1rem;
+  bottom: 1rem;
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.48rem 0.7rem;
+  border: 1px solid rgb(171 181 164 / 13%);
+  border-radius: 0.25rem;
+  color: #adb4ac;
+  background: rgb(5 10 12 / 48%);
+  font-size: 0.68rem;
+  line-height: 1.45;
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.status {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 1.25rem;
+  translate: -50% 0;
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid rgb(217 177 102 / 28%);
+  border-radius: 999px;
+  color: #e8d7b0;
+  background: rgb(14 15 13 / 82%);
+  box-shadow: 0 0.75rem 2.5rem rgb(0 0 0 / 34%);
+  font: 0.77rem/1.2 Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.loadNotice {
+  position: absolute;
+  z-index: 5;
+  top: 4.15rem;
+  left: 1rem;
+  margin: 0;
+  color: #aeb5ad;
+  font-size: 0.72rem;
+  pointer-events: none;
+}
+
+.loadError {
+  color: #e6a6a0;
+}
+
+.welcomeSignText {
+  position: relative;
+  display: grid;
+  width: 178px;
+  gap: 7px;
+  color: #8e8a79;
+  filter: blur(0.28px);
+  font-family: Georgia, 'Times New Roman', serif;
+  line-height: 1.16;
+  text-align: center;
+  opacity: 0.58;
+  text-shadow: 1px 1px 0 rgb(20 17 13 / 92%), -1px 0 2px rgb(196 184 151 / 12%);
+  user-select: none;
+  -webkit-mask-image: repeating-radial-gradient(circle at 17% 29%, #000 0 1.2px, rgb(0 0 0 / 54%) 1.8px 2.35px, #000 3px 8px);
+  mask-image: repeating-radial-gradient(circle at 17% 29%, #000 0 1.2px, rgb(0 0 0 / 54%) 1.8px 2.35px, #000 3px 8px);
+}
+
+.welcomeSignText::after {
+  position: absolute;
+  inset: -3px;
+  background:
+    radial-gradient(circle at 12% 22%, rgb(31 27 22 / 78%) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 73% 38%, rgb(31 27 22 / 72%) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 38% 76%, rgb(31 27 22 / 68%) 0 0.8px, transparent 1.6px),
+    linear-gradient(96deg, transparent 0 43%, rgb(27 24 20 / 45%) 44% 44.6%, transparent 45.5%);
+  background-size: 27px 23px, 41px 31px, 33px 39px, 100% 100%;
+  content: '';
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.welcomeSignText strong {
+  color: #aaa58f;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+}
+
+.welcomeSignText span {
+  color: #858478;
+  font-size: 8px;
+  line-height: 1.35;
+}
+
+.welcomeSignText small {
+  color: #8d7952;
+  font-size: 7px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.graveHitTarget {
+  width: 150px;
+  height: 180px;
+  border: 1px solid transparent;
+  border-radius: 50% 50% 12% 12%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.graveHitTarget:hover,
+.graveHitTarget:focus-visible {
+  border-color: rgb(197 211 198 / 16%);
+  outline: none;
+  box-shadow: 0 0 1.5rem rgb(178 201 188 / 8%);
+}
+
+.gateHitTarget {
+  width: 150px;
+  height: 125px;
+  border: 1px solid transparent;
+  border-radius: 999px 999px 0 0;
+  color: transparent;
+  background: transparent;
+  cursor: pointer;
+}
+
+.gateHitTarget:hover,
+.gateHitTarget:focus-visible {
+  border-color: rgb(220 199 149 / 35%);
+  outline: none;
+  box-shadow: 0 0 2rem rgb(214 168 83 / 12%);
+}
+
+.detailsBackdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(1 4 5 / 48%);
+  backdrop-filter: blur(2px);
+}
+
+.detailsBackdrop :global(.grave-mist-details) {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: min(78vh, 42rem);
+  translate: none;
+  scale: 1;
+  overflow: auto;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 720px) {
+  .hud {
+    max-width: calc(100vw - 2rem);
+    padding: 0.5rem 0.65rem;
+  }
+
+  .controls {
+    right: 0.65rem;
+    bottom: 0.65rem;
+    left: 0.65rem;
+    max-width: none;
+    text-align: center;
+  }
+
+  .status {
+    bottom: 4.4rem;
+    white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell *,
+  .shell *::before,
+  .shell *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

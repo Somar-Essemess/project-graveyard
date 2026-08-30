@@ -42,3 +42,7 @@ Import the GitHub repository into Vercel with these settings:
 - Root directory: repository root (`.`)
 
 Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to the Vercel project's environment variables before deploying.
+
+## Burial certificate email
+
+To enable optional post-burial certificate emails, add `LETTERMINT_PROJECT_TOKEN` to `.env` locally and to the Vercel project's server-side environment variables. The token must not use a `NEXT_PUBLIC_` or `VITE_` prefix. The browser sends only the recipient address and newly created grave ID to the app's API route; email addresses are not stored in Supabase.
