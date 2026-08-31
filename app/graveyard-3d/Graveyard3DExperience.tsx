@@ -154,19 +154,22 @@ function CameraMovement({ mobileInput }: { mobileInput: MutableRefObject<Movemen
 
   useFrame((_, delta) => {
     const pressed = keys.current;
+    const frameDelta = Math.min(delta, 0.05);
+
+    if (pressed.has('KeyD') || pressed.has('ArrowRight')) yaw.current -= frameDelta * 1.45;
+    if (pressed.has('KeyA') || pressed.has('ArrowLeft')) yaw.current += frameDelta * 1.45;
+
     forward.set(-Math.sin(yaw.current), 0, -Math.cos(yaw.current));
     right.set(Math.cos(yaw.current), 0, Math.sin(yaw.current));
     movement.set(0, 0, 0);
 
     if (pressed.has('KeyW') || pressed.has('ArrowUp')) movement.add(forward);
     if (pressed.has('KeyS') || pressed.has('ArrowDown')) movement.sub(forward);
-    if (pressed.has('KeyD') || pressed.has('ArrowRight')) movement.add(right);
-    if (pressed.has('KeyA') || pressed.has('ArrowLeft')) movement.sub(right);
     movement.addScaledVector(forward, mobileInput.current.y);
     movement.addScaledVector(right, mobileInput.current.x);
 
     if (movement.lengthSq() > 0) {
-      movement.normalize().multiplyScalar(Math.min(delta, 0.05) * 5.6);
+      movement.normalize().multiplyScalar(frameDelta * 5.6);
       camera.position.add(movement);
       camera.position.x = THREE.MathUtils.clamp(camera.position.x, -10.5, 10.5);
       camera.position.z = THREE.MathUtils.clamp(camera.position.z, -53, 14);
@@ -1389,7 +1392,7 @@ export function Graveyard3DExperience() {
 
       {loading && <p className={styles.loadNotice}>Reading the headstones…</p>}
       {loadError && <p className={`${styles.loadNotice} ${styles.loadError}`} role="alert">{loadError}</p>}
-      <p className={styles.controls}>WASD / arrows to walk · drag to look · click a grave</p>
+      <p className={styles.controls}>W/S to walk · A/D to turn · drag to look · click a grave</p>
       <MobileJoystick input={mobileInput} />
       {gateMessage && <p className={styles.status} role="status">The path continues...</p>}
       {selectedGrave && (
