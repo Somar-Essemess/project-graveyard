@@ -2,7 +2,7 @@
 
 /* eslint-disable react-hooks/immutability -- React Three Fiber cameras are intentionally updated imperatively per frame. */
 
-import { Html, RoundedBox, Text } from '@react-three/drei';
+import { Html, Line, RoundedBox, Text } from '@react-three/drei';
 import { Canvas, type ThreeEvent, useFrame, useThree } from '@react-three/fiber';
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from 'react';
 import * as THREE from 'three';
@@ -668,13 +668,57 @@ function WelcomeSign() {
         <sphereGeometry args={[0.46, 9, 6]} />
         <meshStandardMaterial color="#243927" roughness={1} />
       </mesh>
-      <Html transform center position={[0, 1.72, 0.105]} rotation={[0, 0, -0.015]} distanceFactor={4.4} pointerEvents="none">
-        <div className={styles.welcomeSignText}>
-          <strong>The Deprecated Gardens</strong>
-          <span>A dignified final resting place for projects that never made it to production.</span>
-          <small>Rest in code.</small>
-        </div>
-      </Html>
+      <Text
+        position={[0, 1.98, 0.115]}
+        rotation={[0, 0, -0.015]}
+        maxWidth={1.92}
+        fontSize={0.135}
+        letterSpacing={0.015}
+        textAlign="center"
+        anchorX="center"
+        anchorY="middle"
+        color="#aaa38d"
+        fillOpacity={0.88}
+        outlineWidth={0.003}
+        outlineColor="#211d18"
+        outlineOpacity={0.82}
+      >
+        The Deprecated Gardens
+      </Text>
+      <Text
+        position={[0, 1.66, 0.115]}
+        rotation={[0, 0, -0.015]}
+        maxWidth={1.7}
+        fontSize={0.085}
+        lineHeight={1.18}
+        textAlign="center"
+        anchorX="center"
+        anchorY="middle"
+        color="#8e8b7d"
+        fillOpacity={0.82}
+        outlineWidth={0.002}
+        outlineColor="#211d18"
+        outlineOpacity={0.7}
+      >
+        A dignified final resting place for projects that never made it to production.
+      </Text>
+      <Text
+        position={[0, 1.35, 0.115]}
+        rotation={[0, 0, -0.015]}
+        maxWidth={1.6}
+        fontSize={0.075}
+        letterSpacing={0.16}
+        textAlign="center"
+        anchorX="center"
+        anchorY="middle"
+        color="#9a8056"
+        fillOpacity={0.82}
+        outlineWidth={0.002}
+        outlineColor="#211d18"
+        outlineOpacity={0.72}
+      >
+        REST IN CODE
+      </Text>
     </group>
   );
 }
@@ -866,10 +910,80 @@ interface PrototypeGraveProps {
   onSelect: () => void;
 }
 
+function StoneWeathering({ index, variant }: { index: number; variant: number }) {
+  const frontZ = variant >= 2 ? 0.405 : 0.275;
+  const style = index % 3;
+
+  if (style === 0) {
+    const crackPosition: [number, number, number] = variant >= 2
+      ? [0.54, 1.04, frontZ]
+      : [0.48, 2.02, frontZ];
+    return (
+      <group position={crackPosition}>
+        <Line
+          points={[[0.28, 0.3, 0], [0.1, 0.14, 0], [0.2, -0.02, 0], [0.02, -0.2, 0], [0.08, -0.34, 0]]}
+          color="#3d4541"
+          lineWidth={0.65}
+          transparent
+          opacity={0.68}
+        />
+        <Line
+          points={[[0.1, 0.14, 0], [-0.04, 0.09, 0], [-0.14, -0.03, 0]]}
+          color="#434b47"
+          lineWidth={0.48}
+          transparent
+          opacity={0.58}
+        />
+        <Line
+          points={[[0.2, -0.02, 0], [0.35, -0.1, 0], [0.4, -0.22, 0]]}
+          color="#434b47"
+          lineWidth={0.45}
+          transparent
+          opacity={0.54}
+        />
+      </group>
+    );
+  }
+
+  if (style === 1) {
+    return (
+      <group>
+        {[
+          [-0.76, 0.34, 0.44, 0.38], [-0.62, 0.55, frontZ, 0.27], [-0.7, 0.78, frontZ, 0.18],
+          [0.72, 0.32, 0.42, 0.3],
+        ].map(([x, y, z, scale], mossIndex) => (
+          <mesh key={mossIndex} position={[x, y, z]} scale={[scale, scale * 0.55, 0.08]}>
+            <sphereGeometry args={[0.55, 9, 7]} />
+            <meshStandardMaterial color={mossIndex % 2 ? '#29442b' : '#355238'} roughness={1} />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
+
+  return (
+    <group position={[-0.58, variant >= 2 ? 0.68 : 1.18, frontZ]}>
+      <mesh position={[0, 0.05, 0]} rotation={[0, 0, -0.22]}>
+        <cylinderGeometry args={[0.018, 0.025, 1.25, 6]} />
+        <meshStandardMaterial color="#29452d" roughness={1} />
+      </mesh>
+      {[
+        [-0.12, -0.42, -0.45], [0.12, -0.18, 0.42], [-0.08, 0.08, -0.5], [0.12, 0.34, 0.48], [-0.05, 0.57, -0.35],
+      ].map(([x, y, rotation], leafIndex) => (
+        <mesh key={leafIndex} position={[x, y, 0.02]} rotation={[0, 0, rotation]} scale={[0.16, 0.08, 0.035]}>
+          <sphereGeometry args={[0.72, 8, 6]} />
+          <meshStandardMaterial color={leafIndex % 2 ? '#315335' : '#29492f'} roughness={1} />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function PrototypeGrave({ grave, index, plotId, plot, onSelect }: PrototypeGraveProps) {
   const [hovered, setHovered] = useState(false);
   const title = grave?.projectName ?? '';
   const isLong = title.length > 22;
+  const burialYear = grave ? new Date(grave.burialDate).getUTCFullYear().toString() : '';
   const variant = plot.variant;
   const stoneColor = hovered ? '#89908a' : (index % 2 ? '#747c77' : '#7c827d');
   const panelColor = hovered ? '#7c847e' : '#69716d';
@@ -971,6 +1085,7 @@ function PrototypeGrave({ grave, index, plotId, plot, onSelect }: PrototypeGrave
         <planeGeometry args={variant >= 2 ? [1.48, 0.72] : [1.38, 0.92]} />
         <meshStandardMaterial color={panelColor} roughness={1} polygonOffset polygonOffsetFactor={-1} />
       </mesh>
+      <StoneWeathering index={index} variant={variant} />
 
       <mesh
         position={[0, 1.5, 0.48]}
@@ -990,24 +1105,60 @@ function PrototypeGrave({ grave, index, plotId, plot, onSelect }: PrototypeGrave
       </mesh>
 
       {grave && (
-        <Text
-          position={[inscriptionPosition[0], inscriptionPosition[1], inscriptionPosition[2] + 0.012]}
-          maxWidth={variant >= 2 ? 1.32 : 1.26}
-          fontSize={isLong ? 0.18 : 0.235}
-          lineHeight={0.92}
-          letterSpacing={-0.025}
-          textAlign="center"
-          anchorX="center"
-          anchorY="middle"
-          color="#252b28"
-          fillOpacity={0.9}
-          outlineWidth={0.006}
-          outlineColor="#929a94"
-          outlineOpacity={0.17}
-          depthOffset={-2}
-        >
-          {title}
-        </Text>
+        <group>
+          <Text
+            position={[inscriptionPosition[0], inscriptionPosition[1] + 0.23, inscriptionPosition[2] + 0.012]}
+            maxWidth={1.1}
+            fontSize={0.105}
+            letterSpacing={0.12}
+            textAlign="center"
+            anchorX="center"
+            anchorY="middle"
+            color="#292f2c"
+            fillOpacity={0.9}
+            outlineWidth={0.003}
+            outlineColor="#9aa19b"
+            outlineOpacity={0.14}
+            depthOffset={-2}
+          >
+            R.I.P.
+          </Text>
+          <Text
+            position={[inscriptionPosition[0], inscriptionPosition[1], inscriptionPosition[2] + 0.012]}
+            maxWidth={variant >= 2 ? 1.3 : 1.24}
+            fontSize={isLong ? 0.14 : 0.19}
+            lineHeight={0.88}
+            letterSpacing={-0.025}
+            textAlign="center"
+            anchorX="center"
+            anchorY="middle"
+            color="#202522"
+            fillOpacity={0.94}
+            outlineWidth={0.005}
+            outlineColor="#929a94"
+            outlineOpacity={0.16}
+            depthOffset={-2}
+          >
+            {title}
+          </Text>
+          <Text
+            position={[inscriptionPosition[0], inscriptionPosition[1] - 0.25, inscriptionPosition[2] + 0.012]}
+            maxWidth={1.05}
+            fontSize={0.1}
+            letterSpacing={0.08}
+            textAlign="center"
+            anchorX="center"
+            anchorY="middle"
+            color="#292f2c"
+            fillOpacity={0.9}
+            outlineWidth={0.003}
+            outlineColor="#9aa19b"
+            outlineOpacity={0.14}
+            depthOffset={-2}
+          >
+            {burialYear}
+          </Text>
+        </group>
       )}
       <Html transform center position={[0, 1.5, 0.54]} distanceFactor={4.25}>
         <button

@@ -90,54 +90,6 @@
   color: #e6a6a0;
 }
 
-.welcomeSignText {
-  position: relative;
-  display: grid;
-  width: 178px;
-  gap: 7px;
-  color: #9c9887;
-  font-family: Georgia, 'Times New Roman', serif;
-  line-height: 1.16;
-  text-align: center;
-  opacity: 0.88;
-  text-shadow: 0 1px 0 rgb(20 17 13 / 94%), 0 -1px 0 rgb(196 184 151 / 16%);
-  user-select: none;
-}
-
-.welcomeSignText::after {
-  position: absolute;
-  inset: -3px;
-  background:
-    radial-gradient(circle at 12% 22%, rgb(31 27 22 / 78%) 0 1px, transparent 1.8px),
-    radial-gradient(circle at 73% 38%, rgb(31 27 22 / 72%) 0 1.2px, transparent 2px),
-    radial-gradient(circle at 38% 76%, rgb(31 27 22 / 68%) 0 0.8px, transparent 1.6px),
-    linear-gradient(96deg, transparent 0 43%, rgb(27 24 20 / 45%) 44% 44.6%, transparent 45.5%);
-  background-size: 27px 23px, 41px 31px, 33px 39px, 100% 100%;
-  content: '';
-  mix-blend-mode: multiply;
-  pointer-events: none;
-}
-
-.welcomeSignText strong {
-  color: #b4ad96;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: 0.025em;
-}
-
-.welcomeSignText span {
-  color: #918f82;
-  font-size: 8px;
-  line-height: 1.35;
-}
-
-.welcomeSignText small {
-  color: #9b8358;
-  font-size: 7px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 .graveHitTarget {
   width: 150px;
   height: 180px;
