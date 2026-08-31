@@ -4,7 +4,7 @@
 
 import { Html, RoundedBox, Text } from '@react-three/drei';
 import { Canvas, type ThreeEvent, useFrame, useThree } from '@react-three/fiber';
-import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from 'react';
 import * as THREE from 'three';
 import { CEMETERY_AREA, CEMETERY_PLOTS, getPlotLocationLabel } from '../cemetery-config';
 import { BurialDialog } from '../components/BurialDialog';
@@ -80,7 +80,12 @@ function stopPointer(event: ThreeEvent<MouseEvent>) {
   event.stopPropagation();
 }
 
-function CameraMovement() {
+interface MovementInput {
+  x: number;
+  y: number;
+}
+
+function CameraMovement({ mobileInput }: { mobileInput: MutableRefObject<MovementInput> }) {
   const { camera, gl } = useThree();
   const keys = useRef(new Set<string>());
   const yaw = useRef(0);
@@ -157,6 +162,8 @@ function CameraMovement() {
     if (pressed.has('KeyS') || pressed.has('ArrowDown')) movement.sub(forward);
     if (pressed.has('KeyD') || pressed.has('ArrowRight')) movement.add(right);
     if (pressed.has('KeyA') || pressed.has('ArrowLeft')) movement.sub(right);
+    movement.addScaledVector(forward, mobileInput.current.y);
+    movement.addScaledVector(right, mobileInput.current.x);
 
     if (movement.lengthSq() > 0) {
       movement.normalize().multiplyScalar(Math.min(delta, 0.05) * 5.6);
@@ -171,6 +178,62 @@ function CameraMovement() {
   });
 
   return null;
+}
+
+function MobileJoystick({ input }: { input: MutableRefObject<MovementInput> }) {
+  const base = useRef<HTMLDivElement>(null);
+  const activePointer = useRef<number | null>(null);
+  const [knob, setKnob] = useState({ x: 0, y: 0 });
+
+  const updateInput = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    const bounds = base.current?.getBoundingClientRect();
+    if (!bounds) return;
+    const radius = bounds.width * 0.32;
+    const dx = event.clientX - (bounds.left + bounds.width / 2);
+    const dy = event.clientY - (bounds.top + bounds.height / 2);
+    const distance = Math.hypot(dx, dy);
+    const scale = distance > radius ? radius / distance : 1;
+    const x = dx * scale;
+    const y = dy * scale;
+    setKnob({ x, y });
+    input.current = { x: x / radius, y: -y / radius };
+  }, [input]);
+
+  const release = useCallback((event: ReactPointerEvent<HTMLDivElement>) => {
+    if (activePointer.current !== event.pointerId) return;
+    activePointer.current = null;
+    input.current = { x: 0, y: 0 };
+    setKnob({ x: 0, y: 0 });
+    event.currentTarget.releasePointerCapture(event.pointerId);
+  }, [input]);
+
+  return (
+    <div
+      ref={base}
+      className={styles.mobileJoystick}
+      role="group"
+      aria-label="Movement control"
+      onPointerDown={(event) => {
+        event.preventDefault();
+        activePointer.current = event.pointerId;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        updateInput(event);
+      }}
+      onPointerMove={(event) => {
+        if (activePointer.current === event.pointerId) updateInput(event);
+      }}
+      onPointerUp={release}
+      onPointerCancel={release}
+    >
+      <span className={styles.joystickDirection} aria-hidden="true">↑</span>
+      <span
+        className={styles.joystickKnob}
+        style={{ transform: `translate3d(${knob.x}px, ${knob.y}px, 0)` }}
+        aria-hidden="true"
+      />
+      <span className={styles.srOnly}>Drag in any direction to walk</span>
+    </div>
+  );
 }
 
 function StonePath({ points = PATH_POINTS, sidePath = false }: { points?: THREE.Vector3[]; sidePath?: boolean }) {
@@ -1136,9 +1199,10 @@ interface CemeteryWorldProps {
   onSelectEmpty: (plotId: string) => void;
   onSelectGate: () => void;
   onDismiss: () => void;
+  mobileInput: MutableRefObject<MovementInput>;
 }
 
-function CemeteryWorld({ assignments, onSelectGrave, onSelectEmpty, onSelectGate, onDismiss }: CemeteryWorldProps) {
+function CemeteryWorld({ assignments, onSelectGrave, onSelectEmpty, onSelectGate, onDismiss, mobileInput }: CemeteryWorldProps) {
   return (
     <>
       <color attach="background" args={['#071116']} />
@@ -1212,12 +1276,13 @@ function CemeteryWorld({ assignments, onSelectGrave, onSelectEmpty, onSelectGate
       })}
 
       <CemeteryGate onSelect={onSelectGate} />
-      <CameraMovement />
+      <CameraMovement mobileInput={mobileInput} />
     </>
   );
 }
 
 export function Graveyard3DExperience() {
+  const mobileInput = useRef<MovementInput>({ x: 0, y: 0 });
   const [graves, setGraves] = useState<Grave[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -1304,6 +1369,7 @@ export function Graveyard3DExperience() {
               onSelectEmpty={openEmptyPlot}
               onSelectGate={() => setGateMessage(true)}
               onDismiss={dismissSceneDetails}
+              mobileInput={mobileInput}
             />
           </Suspense>
         </Canvas>
@@ -1324,6 +1390,7 @@ export function Graveyard3DExperience() {
       {loading && <p className={styles.loadNotice}>Reading the headstones…</p>}
       {loadError && <p className={`${styles.loadNotice} ${styles.loadError}`} role="alert">{loadError}</p>}
       <p className={styles.controls}>WASD / arrows to walk · drag to look · click a grave</p>
+      <MobileJoystick input={mobileInput} />
       {gateMessage && <p className={styles.status} role="status">The path continues...</p>}
       {selectedGrave && (
         <div className={styles.detailsBackdrop} onMouseDown={(event) => event.target === event.currentTarget && setSelectedGrave(null)}>
