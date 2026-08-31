@@ -197,7 +197,7 @@
   pointer-events: none;
 }
 
-@media (hover: none) and (pointer: coarse) {
+@media (max-width: 720px), (hover: none) and (pointer: coarse) {
   .mobileJoystick {
     display: block;
   }
