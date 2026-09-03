@@ -1530,7 +1530,11 @@ export function Graveyard3DExperience() {
       </div>
 
       <header className={styles.hud}>
-        <h1>The Deprecated Gardens</h1>
+        <h1>Project Graveyard</h1>
+        <p className={styles.intro}>A cemetery for abandoned side projects.</p>
+        <p className={styles.introGuide}>
+          Wander among the headstones and read how other projects lived and died — or choose an empty grave to give your own project the dignified burial it deserves.
+        </p>
       </header>
       <SiteMenu
         className="site-menu-3d"
